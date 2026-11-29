@@ -80,20 +80,20 @@ function email_html_body(
     $paragraphs = preg_split('/\n{2,}/', trim(str_replace(["\r\n", "\r"], "\n", $body)));
     $content = '';
     $actionLink = '';
+    $esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
     foreach ($paragraphs as $paragraph) {
         if ($paragraph === '{{REASON}}') {
             if ($highlightedText !== null) {
-                $reason = nl2br(htmlspecialchars($highlightedText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
-                $content .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #ea580c;border-radius:6px"><tr><td style="padding:16px 18px;color:#7c2d12;font-size:14px;line-height:1.6"><strong style="display:block;margin-bottom:6px">Reason</strong>' . $reason . '</td></tr></table>';
+                $reason = nl2br($esc($highlightedText));
+                $content .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;border:1px solid #c98d84;border-left:4px solid #762b2b;background:#f8e6e3;"><tr><td style="padding:14px 16px;color:#572020;font-size:13px;line-height:1.6;font-family:\'IBM Plex Sans\',Arial,Helvetica,sans-serif;"><strong style="display:block;margin-bottom:6px;font-family:\'IBM Plex Mono\',\'Courier New\',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;">Reason</strong>' . $reason . '</td></tr></table>';
             }
             continue;
         }
 
-        $links = [];
         $paragraph = preg_replace_callback(
             '~https?://[^\s<]+~',
-            static function (array $matches) use (&$actionLink, &$links, $appUrl): string {
+            static function (array $matches) use (&$actionLink, $appUrl): string {
                 $url = rtrim($matches[0], '.,;)');
                 $urlParts = parse_url($url);
                 $appParts = parse_url($appUrl);
@@ -104,42 +104,49 @@ function email_html_body(
                 }
 
                 $actionLink = $url;
-                $linkText = strpos($url, 'verify=') !== false
-                    ? 'Verify email'
-                    : (strpos($url, 'reset=') !== false ? 'Reset password' : 'Open link');
-                $token = "\x1AHIMSURL" . count($links) . "\x1A";
-                $links[$token] = '<a href="' .
-                    htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
-                    '" style="color:#175cd3;text-decoration:underline">' . $linkText . '</a>';
-                return $token . substr($matches[0], strlen($url));
+                return substr($matches[0], strlen($url));
             },
             $paragraph
         );
-        $paragraph = nl2br(htmlspecialchars($paragraph, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
-        $content .= '<p style="margin:0 0 16px;color:#344054;font-size:15px;line-height:1.7">' .
-            str_replace(array_keys($links), array_values($links), $paragraph) . '</p>';
+        $paragraph = nl2br($esc($paragraph));
+        $content .= '<p style="margin:0 0 16px;color:#2d2e28;font-size:14px;line-height:1.7;font-family:\'IBM Plex Sans\',Arial,Helvetica,sans-serif;">' . $paragraph . '</p>';
     }
 
     $button = '';
     if ($actionLink !== '') {
         $label = strpos($actionLink, 'verify=') !== false
             ? 'Verify email address'
-            : (strpos($actionLink, 'reset=') !== false ? 'Reset your password' : 'Continue');
-        $button = '<tr><td align="center" style="padding:8px 0 24px"><a href="' .
-            htmlspecialchars($actionLink, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
-            '" style="display:inline-block;padding:13px 22px;background:#175cd3;border-radius:6px;color:#fff;font-size:14px;font-weight:bold;text-decoration:none">' .
-            $label . '</a></td></tr>';
+            : (strpos($actionLink, 'reset=') !== false ? 'Reset password' : 'Continue');
+        $safeAction = $esc($actionLink);
+        $button = '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0;"><tr><td style="background:#762b2b;border:1px solid #572020;"><a href="' .
+            $safeAction .
+            '" style="display:inline-block;padding:12px 20px;color:#fffdf8;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;font-family:\'IBM Plex Mono\',\'Courier New\',monospace;">' .
+            $esc($label) . '</a></td></tr></table>';
     }
 
     $brand = 'Hardware Inventory Management System';
-    $heading = htmlspecialchars($subject, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $heading = $esc($subject);
+    $preheader = $esc($subject . ' - ' . $brand);
 
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' .
-        $heading . '</title></head><body style="margin:0;padding:24px 12px;background:#f2f4f7;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto"><tr><td style="padding:22px 24px;background:#142b4a;border-radius:10px 10px 0 0;color:#fff;font-size:16px;font-weight:bold;line-height:1.4">' .
-        $brand . '</td></tr><tr><td style="padding:30px 28px 20px;background:#fff"><h1 style="margin:0 0 22px;color:#101828;font-size:23px;line-height:1.3">' .
-        $heading . '</h1>' . $content . '</td></tr>' . $button .
-        '<tr><td style="padding:18px 24px;background:#f9fafb;border-top:1px solid #eaecf0;border-radius:0 0 10px 10px;color:#667085;font-size:12px;line-height:1.6">This is an automated notification from ' .
-        $brand . '. If you have questions, please contact your system administrator.</td></tr></table></body></html>';
+        $heading . '</title></head><body style="margin:0;padding:24px 12px;background:#f4efe6;font-family:\'IBM Plex Sans\',Arial,Helvetica,sans-serif;color:#1b1c18;">' .
+        '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4efe6;">' . $preheader . '</div>' .
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;border-collapse:collapse;"><tr><td style="padding:0;">' .
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #aa9e8b;background:#fffdf8;border-collapse:collapse;">' .
+        '<tr><td style="padding:0;height:4px;background:#762b2b;font-size:0;line-height:0;">&nbsp;</td></tr>' .
+        '<tr><td style="padding:24px 28px 18px;border-bottom:1px solid #d5ccbb;">' .
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>' .
+        '<td style="width:34px;height:34px;border:1px solid #8f7038;color:#762b2b;text-align:center;vertical-align:middle;font-family:\'IBM Plex Mono\',\'Courier New\',monospace;font-size:14px;font-weight:600;">H</td>' .
+        '<td style="padding-left:12px;font-family:\'IBM Plex Mono\',\'Courier New\',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#585248;">HIMS / Hardware Inventory</td>' .
+        '</tr></table></td></tr>' .
+        '<tr><td style="padding:28px 28px 24px;">' .
+        '<p style="margin:0 0 10px;color:#8f7038;font-size:10px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;font-family:\'IBM Plex Mono\',\'Courier New\',monospace;">Accession Register</p>' .
+        '<h1 style="margin:0 0 20px;color:#1b1c18;font-size:24px;line-height:1.3;font-weight:600;font-family:\'IBM Plex Sans\',Arial,Helvetica,sans-serif;">' . $heading . '</h1>' .
+        $content . $button .
+        '</td></tr>' .
+        '<tr><td style="padding:18px 28px;background:#f4efe6;border-top:1px solid #d5ccbb;color:#585248;font-size:12px;line-height:1.6;font-family:\'IBM Plex Sans\',Arial,Helvetica,sans-serif;">This is an automated message from ' .
+        $esc($brand) . '. If you did not expect this email, you can ignore it or contact your system administrator.</td></tr>' .
+        '</table></td></tr></table></body></html>';
 }
 
 function deliver_system_email(

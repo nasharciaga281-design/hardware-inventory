@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 $canManageDepartments = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
 
-$pageTitle       = "Departments";
-$pageDescription = "Organize employees by department";
+$pageTitle       = "Department Register";
+$pageDescription = "Group employees by department.";
 $pageStyles      = ["categories"];
 
 $stmt = $pdo->query(
@@ -63,7 +63,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <span class="summary-icon gray"><i class="bi bi-boxes"></i></span>
                     </div>
                     <h3 id="statLargest">—</h3>
-                    <p id="statLargestNote">0 items</p>
+                    <p id="statLargestNote">0 employees</p>
                 </article>
             </div>
 

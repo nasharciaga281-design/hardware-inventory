@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 $canManageMaintenance = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER, HIMS_ROLE_TECHNICIAN]);
 
-$pageTitle       = "Maintenance";
-$pageDescription = "Repairs and service records";
+$pageTitle       = "Maintenance Log";
+$pageDescription = "Record repairs, service, and costs.";
 $pageStyles      = ["maintenance"];
 
 
@@ -216,7 +216,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal" id="completeDialog" aria-labelledby="completeTitle">
         <form id="completeForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="completeTitle">Mark as completed</h2>
+                <h2 id="completeTitle">Mark complete</h2>
                 <button type="button" class="close-button" data-close aria-label="Close">×</button>
             </div>
             <p class="dialog-text" id="completeText"></p>

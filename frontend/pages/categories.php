@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 $canManageCategories = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
 
-$pageTitle       = "Categories";
-$pageDescription = "Organize hardware by type";
+$pageTitle       = "Category Register";
+$pageDescription = "Classify hardware by category.";
 $pageStyles      = ["categories"];
 
 $stmt = $pdo->query(
@@ -88,7 +88,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                             <tr>
                                 <th>Category</th>
                                 <th>Description</th>
-                                <th>Hardware Items</th>
+                                <th>Assets</th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>

@@ -3,9 +3,9 @@ require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 $canManageEmployees = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
 
-$pageTitle       = "Employees";
-$pageDescription = "People who use and are responsible for hardware";
-$pageStyles      = ["maintenance"];
+$pageTitle       = "Employee Register";
+$pageDescription = "Maintain staff assigned to hardware assets.";
+$pageStyles      = ["employees"];
 
 $toIntOrNull = static fn($value): ?int => $value !== null ? (int) $value : null;
 
@@ -107,7 +107,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Employee No.</th>
+                                <th>Employee ID</th>
                                 <th>Name</th>
                                 <th>Department</th>
                                 <th>Position</th>

@@ -1,39 +1,168 @@
-
-
 :root {
-    --navy: #0b1b3f;
-    --navy-hover: #14295a;
-    --primary: #1565d8;
-    --primary-dark: #0f52b0;
-    --text: #0f1b33;
-    --muted: #64748b;
-    --border: #e4e9f1;
-    --page-bg: #f6f8fc;
+    --paper: #f4efe6;
+    --paper-raised: #fffdf8;
+    --paper-sunk: #e9e2d5;
+    --ink: #1b1c18;
+    --ink-soft: #2d2e28;
+    --ink-deep: #151612;
+    --oxblood: #762b2b;
+    --oxblood-dark: #572020;
+    --brass: #8f7038;
+    --brass-light: #c2a66a;
+    --line: #d5ccbb;
+    --line-strong: #aa9e8b;
+    --muted: #585248;
+    --success: #315f49;
+    --success-surface: #e7f0e9;
+    --success-border: #8fb19e;
+    --warning: #825a16;
+    --warning-surface: #f7ecd5;
+    --warning-border: #c2a66a;
+    --danger: #9d382f;
+    --danger-deep: #842f2a;
+    --danger-surface: #f8e6e3;
+    --danger-border: #c98d84;
+    --focus: #8f7038;
+    --white: #fffdf8;
+    --selection: #d9c79b;
+    --warm-sand: #f1c49e;
+    --nav-surface: #23241f;
+    --nav-surface-raised: #30312a;
+    --nav-text: #dcd6c8;
+    --nav-muted: #a39b8c;
+    --nav-active: #5a2c2b;
+    --nav-accent: #c2a66a;
+    --row-hover: #efe8dc;
+    --shadow: 0 8px 24px rgba(27, 28, 24, .10);
+    --shadow-strong: 0 18px 44px rgba(27, 28, 24, .18);
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    --sidebar-width: 208px;
+    --sidebar-collapsed-width: 64px;
+    --content-max: 1440px;
+    --radius: 2px;
+    --navy: #23241f;
+    --navy-hover: #30312a;
+    --primary: #762b2b;
+    --primary-dark: #572020;
+    --text: #1b1c18;
+    --border: #d5ccbb;
+    --page-bg: #f4efe6;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
-
-@font-face {
-    font-family: "Rushblade Demo Italic";
-    src: url("../../fonts/Rushblade.ttf") format("truetype");
-    font-weight: normal;
-    font-style: italic;
-}
-
-@font-face {
-    font-family: "Football";
-    src: url("../../fonts/Football.ttf") format("truetype");
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
+html {
+    min-width: 320px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
 }
 
 body {
-    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-    color: var(--text);
+    min-height: 100vh;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin-top: 0;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: 28px;
+    letter-spacing: -.03em;
+}
+
+h2 {
+    font-size: 20px;
+    letter-spacing: -.02em;
+}
+
+h3 {
+    font-size: 16px;
+    letter-spacing: -.01em;
+}
+
+h4 {
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+p {
+    margin-top: 0;
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--oxblood);
+    text-decoration-color: var(--brass-light);
+    text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary {
+    scroll-margin: 96px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: var(--selection);
+    color: var(--ink-deep);
+}
+
+input,
+textarea {
+    caret-color: var(--oxblood);
+}
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background: var(--line-strong);
+    background-clip: content-box;
+}
+
+[hidden] {
+    display: none !important;
 }

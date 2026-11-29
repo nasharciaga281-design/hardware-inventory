@@ -1,0 +1,223 @@
+.landing-container {
+    width: calc(100% - 56px);
+    max-width: 1320px;
+    margin-inline: auto;
+}
+
+.landing-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+}
+
+.landing-header-inner {
+    min-height: 74px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 32px;
+}
+
+.landing-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+}
+
+.landing-brand-mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--brass);
+    color: var(--oxblood);
+    font: 600 13px/1 var(--font-mono);
+}
+
+.landing-brand-copy strong {
+    display: block;
+    font-size: 16px;
+    line-height: 1.1;
+    letter-spacing: .12em;
+}
+
+.landing-brand-copy small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font: 500 9px/1.3 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.landing-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+}
+
+.landing-nav a {
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    color: #4a463d;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.landing-nav a:hover,
+.landing-nav a:focus-visible {
+    border-bottom-color: var(--oxblood);
+    color: var(--oxblood);
+}
+
+.landing-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.landing-text-link {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.landing-text-link:hover {
+    color: var(--oxblood);
+}
+
+.landing-menu-toggle {
+    display: none;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-raised);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.public-header-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+}
+
+.landing-button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border: 1px solid var(--oxblood);
+    border-radius: 0;
+    font: 600 12px/1 var(--font-sans);
+    text-decoration: none;
+}
+
+.landing-button-primary {
+    background: var(--oxblood);
+    color: #fff;
+}
+
+.landing-button-primary:hover {
+    background: var(--oxblood-dark);
+    border-color: var(--oxblood-dark);
+}
+
+.landing-button-secondary {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+}
+
+.landing-button-secondary:hover {
+    border-color: var(--ink);
+    background: var(--paper-raised);
+}
+
+.landing-button-small {
+    min-height: 36px;
+    padding: 8px 14px;
+    font-size: 11px;
+}
+
+.landing-nav-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.landing-nav-home .public-header-icon {
+    width: 14px;
+    height: 14px;
+}
+
+@media (max-width: 860px) {
+    .landing-header-inner {
+        min-height: auto;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "brand toggle"
+            "nav nav"
+            "actions actions";
+        gap: 12px;
+        padding-block: 12px;
+    }
+
+    .landing-brand {
+        grid-area: brand;
+    }
+
+    .landing-menu-toggle {
+        grid-area: toggle;
+        display: inline-flex;
+    }
+
+    .landing-nav {
+        grid-area: nav;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 8px 0 4px;
+    }
+
+    .landing-header-actions {
+        grid-area: actions;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-bottom: 12px;
+    }
+
+    .landing-header.nav-open .landing-nav,
+    .landing-header.nav-open .landing-header-actions {
+        display: flex;
+    }
+
+    .landing-nav a {
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .landing-text-link {
+        display: block;
+        padding: 10px 0;
+        text-align: center;
+    }
+
+    .landing-header-actions .landing-button {
+        width: 100%;
+    }
+}

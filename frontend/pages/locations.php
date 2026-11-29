@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 $canManageLocations = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
 
-$pageTitle       = "Locations";
-$pageDescription = "Rooms and departments holding hardware";
+$pageTitle       = "Location Register";
+$pageDescription = "Track rooms and offices holding assets.";
 $pageStyles      = ["locations"];
 
 $stmt = $pdo->query(
@@ -95,7 +95,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                                 <th>Location</th>
                                 <th>Room</th>
                                 <th>Description</th>
-                                <th>Hardware Items</th>
+                                <th>Assets</th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>

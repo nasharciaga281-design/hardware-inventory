@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../backend/middleware/auth.php';
 require_once __DIR__ . '/../../backend/services/mailer.php';
 auth_require_admin();
 
-$pageTitle = "User Management";
-$pageDescription = "Manage system accounts and staff approvals";
+$pageTitle = "User Access";
+$pageDescription = "Manage system accounts and staff approvals.";
 $pageStyles = ["users"];
 
 // Escape output before displaying database values.
@@ -351,123 +351,6 @@ $users = $usersQuery->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <?php include "../includes/head.php"; ?>
 
-    <style>
-        .user-status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .user-status.pending {
-            background: #fff4d6;
-            color: #946200;
-        }
-
-        .user-status.approved,
-        .user-status.enabled {
-            background: #e3f6e9;
-            color: #24733d;
-        }
-
-        .user-status.rejected,
-        .user-status.disabled {
-            background: #fde8e8;
-            color: #a83232;
-        }
-
-        .user-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .user-action {
-            border: 1px solid #d7d7d7;
-            border-radius: 6px;
-            padding: 7px 10px;
-            background: #fff;
-            color: #333;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .user-action.approve {
-            background: #e3f6e9;
-            border-color: #c5e8cf;
-            color: #24733d;
-        }
-
-        .user-action.reject {
-            background: #fde8e8;
-            border-color: #f3cccc;
-            color: #a83232;
-        }
-
-        .user-role-select {
-            min-height: 32px;
-            border: 1px solid #d7d7d7;
-            border-radius: 6px;
-            padding: 5px 8px;
-            background: #fff;
-            color: #333;
-            font-size: 12px;
-        }
-
-        .user-action:hover {
-            filter: brightness(0.96);
-        }
-
-        .user-message {
-            padding: 12px 16px;
-            border-radius: 7px;
-            margin-bottom: 18px;
-            font-size: 14px;
-        }
-
-        .user-message.success {
-            background: #e3f6e9;
-            color: #24733d;
-        }
-
-        .user-message.error {
-            background: #fde8e8;
-            color: #a83232;
-        }
-
-        .user-name {
-            font-weight: 600;
-        }
-
-        .user-email {
-            color: #777;
-            font-size: 12px;
-        }
-
-        .empty-users {
-            text-align: center;
-            padding: 30px;
-            color: #777;
-        }
-
-        .user-reason-dialog { padding: 0; }
-        .user-reason-label { display: block; margin-top: 16px; font-size: 14px; font-weight: 600; }
-        .user-reason-dialog textarea {
-            box-sizing: border-box;
-            width: 100%;
-            min-height: 120px;
-            margin-top: 7px;
-            padding: 10px;
-            border: 1px solid #d7d7d7;
-            border-radius: 6px;
-            font: inherit;
-            resize: vertical;
-        }
-    </style>
 </head>
 
 <body class="dashboard-page">

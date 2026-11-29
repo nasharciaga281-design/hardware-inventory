@@ -61,9 +61,9 @@ function auth_csrf_field(): string
         htmlspecialchars(auth_csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
 }
 
-function auth_flash(string $type, string $message): void
+function auth_flash(string $type, string $message, array $context = []): void
 {
-    $_SESSION['auth_flash'] = ['type' => $type, 'message' => $message];
+    $_SESSION['auth_flash'] = ['type' => $type, 'message' => $message] + $context;
 }
 
 function auth_take_flash(): ?array
@@ -73,18 +73,24 @@ function auth_take_flash(): ?array
     return is_array($flash) ? $flash : null;
 }
 
-function auth_rate_limit(string $scope, string $identity, int $limit, int $window): int
+function auth_rate_limit_state_path(): string
+{
+    return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'hims-auth-limits';
+}
+
+function auth_rate_limit(string $scope, string $identity, int $limit, int $window, bool $commit = true): int
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
     $key = hash('sha256', $scope . "\0" . strtolower($identity) . "\0" . $ip);
-    $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'hims-auth-limits';
+    $directory = auth_rate_limit_state_path();
 
     if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
         error_log('HIMS auth rate-limit storage could not be created.');
         return $window;
     }
 
-    $file = fopen($directory . DIRECTORY_SEPARATOR . 'limits.json', 'c+');
+    $filePath = $directory . DIRECTORY_SEPARATOR . 'limits.json';
+    $file = fopen($filePath, 'c+');
     if ($file === false || !flock($file, LOCK_EX)) {
         if (is_resource($file)) {
             fclose($file);
@@ -92,7 +98,7 @@ function auth_rate_limit(string $scope, string $identity, int $limit, int $windo
         error_log('HIMS auth rate-limit storage could not be locked.');
         return $window;
     }
-    @chmod($directory . DIRECTORY_SEPARATOR . 'limits.json', 0600);
+    @chmod($filePath, 0600);
 
     rewind($file);
     $stored = json_decode(stream_get_contents($file) ?: '{}', true);
@@ -114,29 +120,45 @@ function auth_rate_limit(string $scope, string $identity, int $limit, int $windo
 
     $attempts = array_values(array_filter(
         $limits[$key] ?? [],
-        static fn($time) => $time > $now - $window
+        static fn($time) => is_int($time) && $time > $now - $window
     ));
 
     $retryAfter = 0;
     if (count($attempts) >= $limit) {
-        $retryAfter = max(1, $window - ($now - min($attempts)));
-    } else {
+        $retryAfter = max(1, $window - ($now - (int) min($attempts)));
+    } elseif ($commit) {
         $attempts[] = $now;
     }
 
-    $limits[$key] = $attempts;
-    ftruncate($file, 0);
-    rewind($file);
-    $encoded = json_encode($limits);
-    if ($encoded === false || fwrite($file, $encoded) !== strlen($encoded)) {
-        error_log('HIMS auth rate-limit storage could not be written.');
-        $retryAfter = $window;
+    if ($commit || isset($limits[$key])) {
+        $limits[$key] = $attempts;
+        if (!$attempts) {
+            unset($limits[$key]);
+        }
+        ftruncate($file, 0);
+        rewind($file);
+        $encoded = json_encode($limits);
+        if ($encoded === false || fwrite($file, $encoded) !== strlen($encoded)) {
+            error_log('HIMS auth rate-limit storage could not be written.');
+            $retryAfter = $window;
+        }
+        fflush($file);
     }
-    fflush($file);
+
     flock($file, LOCK_UN);
     fclose($file);
 
     return $retryAfter;
+}
+
+function auth_rate_limit_remaining(string $scope, string $identity, int $limit, int $window): int
+{
+    return auth_rate_limit($scope, $identity, $limit, $window, false);
+}
+
+function auth_rate_limit_commit(string $scope, string $identity, int $limit, int $window): int
+{
+    return auth_rate_limit($scope, $identity, $limit, $window, true);
 }
 
 function auth_acquire_email_lock(string $email): bool

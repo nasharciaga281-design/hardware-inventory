@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
 require_once __DIR__ . '/../../backend/services/mailer.php';
@@ -208,50 +207,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Hardware Inventory Management System</title>
+    <title>Login | HIMS — Hardware Inventory Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/public-header.css">
     <link rel="stylesheet" href="../assets/css/auth.css">
 </head>
-<body class="login-page">
+<body class="auth-page">
+    <?php
+    $publicRoot = '../';
+    $publicActivePage = 'login';
+    include __DIR__ . '/../includes/public_header.php';
+    ?>
 
     <main class="auth-shell">
-
         <aside class="auth-welcome">
-            <div class="auth-mark" aria-hidden="true">H</div>
-            <h1>Hardware Inventory Management System</h1>
-            <p>Sign in to manage your organization's hardware assets.</p>
-            <a href="register.php">Create account</a>
+            <a class="auth-back-link" href="../index.php">
+                <svg class="public-header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 6l-6 6 6 6M8 12h12"></path>
+                </svg>
+                Back to site
+            </a>
+            <div class="auth-welcome-body">
+                <div class="auth-mark" aria-hidden="true">H</div>
+                <h1>Hardware Inventory Management System</h1>
+                <p>Sign in to manage your organization's hardware assets.</p>
+                <a class="auth-welcome-link" href="register.php">Create account</a>
+            </div>
         </aside>
 
-        <section class="login-container" aria-labelledby="login-heading">
-
-            <h2 id="login-heading">Welcome back</h2>
-            <p class="login-subtitle">
-                Enter your details to sign in to your account.
-            </p>
+        <section class="auth-panel" aria-labelledby="login-heading">
+            <div class="auth-panel-head">
+                <h2 id="login-heading">Welcome back</h2>
+                <p>Enter your details to sign in to your account.</p>
+            </div>
 
             <?php if ($loginError !== ''): ?>
-                <div class="auth-message" role="alert">
+                <div class="auth-error" role="alert" aria-live="polite">
                     <?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?>
                 </div>
             <?php endif; ?>
             <?php if ($loginSuccess !== ''): ?>
-                <div class="auth-message success" role="status">
+                <div class="auth-success" role="status" aria-live="polite">
                     <?= htmlspecialchars($loginSuccess, ENT_QUOTES, 'UTF-8') ?>
                 </div>
             <?php endif; ?>
 
-            <form action="login.php" method="POST" data-loading-form>
+            <form class="auth-form" action="login.php" method="POST" data-loading-form>
                 <?= auth_csrf_field() ?>
                 <input type="hidden" name="action" value="login">
 
-                <div class="form-group">
+                <div class="auth-field">
                     <label for="email">Email Address</label>
                     <input
                         type="email"
@@ -263,9 +277,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     >
                 </div>
 
-                <div class="form-group">
+                <div class="auth-field">
                     <label for="password">Password</label>
-
                     <div class="password-field">
                         <input
                             type="password"
@@ -275,130 +288,127 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             autocomplete="current-password"
                             required
                         >
-
-                        <button
-                            class="password-toggle"
-                            type="button"
-                            aria-controls="password"
-                            aria-label="Show password"
-                            data-password-toggle
-                        >
-                            Show
+                        <button class="password-toggle" type="button" aria-controls="password" aria-label="Show password" aria-pressed="false" data-password-toggle>
+                            <svg class="password-toggle-icon" data-password-icon="visible" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="password-toggle-icon" data-password-icon="hidden" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                                <path d="M3 3l18 18M10.6 6.2A11.7 11.7 0 0 1 12 6c5.9 0 9.5 6 9.5 6a16.8 16.8 0 0 1-2.7 3.3M6.2 7.8A16.5 16.5 0 0 0 2.5 12s3.6 6 9.5 6c1.2 0 2.3-.2 3.3-.6"></path>
+                            </svg>
                         </button>
                     </div>
                 </div>
 
-                <div class="login-options">
-                    <label class="remember-option" for="remember-me">
+                <div class="auth-options">
+                    <label for="remember-me">
                         <input type="checkbox" id="remember-me" name="remember_me" value="1">
                         <span>Remember Me</span>
                     </label>
-                    <a href="#" data-dialog-open="forgot-password-dialog">
-                        Forgot password?
-                    </a>
+                    <a href="#" data-dialog-open="forgot-password-dialog">Forgot password?</a>
                 </div>
 
-                <button type="submit" class="login-button" data-loading-text="Signing in...">
-                    Login
-                </button>
-
+                <button type="submit" class="primary-button full-button" data-loading-text="Signing in...">Login</button>
             </form>
 
-            <p class="register-link">
+            <p class="auth-switch">
                 Don't have an account?
                 <a href="register.php">Create account</a>
             </p>
-
         </section>
     </main>
 
-    <dialog
-        class="auth-dialog"
-        id="forgot-password-dialog"
-        aria-labelledby="forgot-password-heading"
-    >
-
-        <button
-            class="auth-dialog-close"
-            type="button"
-            aria-label="Close dialog"
-            data-dialog-close
-        >
-            &times;
-        </button>
-
-        <h2 id="forgot-password-heading">Forgot your password?</h2>
-
-        <p>
-            Enter your account email to request password reset instructions.
-        </p>
-
-        <form action="login.php" method="POST" data-forgot-password-form data-loading-form>
-            <?= auth_csrf_field() ?>
-            <input type="hidden" name="action" value="forgot_password">
-            <div class="form-group">
-                <label for="reset-email">Email Address</label>
-                <input
-                    type="email"
-                    id="reset-email"
-                    name="email"
-                    placeholder="Email address"
-                    autocomplete="email"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="login-button" data-loading-text="Sending request...">
-                Send reset request
+    <dialog class="auth-dialog modal" id="forgot-password-dialog" aria-labelledby="forgot-password-heading">
+        <div class="modal-card">
+            <button class="auth-dialog-close" type="button" aria-label="Close dialog" data-dialog-close>
+                <svg class="public-header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
             </button>
 
-            <?php if ($forgotStatus !== ''): ?>
-                <p class="auth-dialog-status" role="status" aria-live="polite">
-                    <?= htmlspecialchars($forgotStatus, ENT_QUOTES, 'UTF-8') ?>
-                </p>
-            <?php else: ?>
-                <p class="auth-dialog-status" role="status" aria-live="polite" hidden></p>
-            <?php endif; ?>
-        </form>
+            <div class="dialog-head">
+                <h2 id="forgot-password-heading">Forgot your password?</h2>
+                <p>Enter your account email to request password reset instructions.</p>
+            </div>
 
-        <p class="auth-dialog-note">
-            Reset links expire after one hour and can only be used once.
-        </p>
+            <form class="auth-form" action="login.php" method="POST" data-forgot-password-form data-loading-form>
+                <?= auth_csrf_field() ?>
+                <input type="hidden" name="action" value="forgot_password">
 
-    </dialog>
-
-    <dialog
-        class="auth-dialog"
-        id="reset-password-dialog"
-        aria-labelledby="reset-password-heading"
-    >
-        <button class="auth-dialog-close" type="button" aria-label="Close dialog" data-dialog-close>&times;</button>
-        <h2 id="reset-password-heading">Set a new password</h2>
-        <p>Choose a password between 8 and 72 characters.</p>
-        <form action="login.php" method="POST" data-loading-form>
-            <?= auth_csrf_field() ?>
-            <input type="hidden" name="action" value="reset_password">
-            <input type="hidden" name="reset_token" value="<?= htmlspecialchars($resetToken, ENT_QUOTES, 'UTF-8') ?>">
-            <div class="form-group">
-                <label for="reset-password">New Password</label>
-                <div class="password-field">
-                    <input type="password" id="reset-password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-                    <button class="password-toggle" type="button" aria-controls="reset-password" aria-label="Show password" data-password-toggle>Show</button>
+                <div class="auth-field">
+                    <label for="reset-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="reset-email"
+                        name="email"
+                        placeholder="Email address"
+                        autocomplete="email"
+                        required
+                    >
                 </div>
-            </div>
-            <div class="form-group">
-                <label for="reset-confirm-password">Confirm New Password</label>
-                <input type="password" id="reset-confirm-password" name="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" required>
-            </div>
-            <button type="submit" class="login-button" data-loading-text="Updating password...">Update Password</button>
-        </form>
+
+                <button type="submit" class="primary-button full-button" data-loading-text="Sending request...">Send reset request</button>
+
+                <?php if ($forgotStatus !== ''): ?>
+                    <p class="auth-form-status" role="status" aria-live="polite"><?= htmlspecialchars($forgotStatus, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php else: ?>
+                    <p class="auth-form-status" role="status" aria-live="polite" hidden></p>
+                <?php endif; ?>
+            </form>
+
+            <p class="auth-note">Reset links expire after one hour and can only be used once.</p>
+        </div>
     </dialog>
 
+    <dialog class="auth-dialog modal" id="reset-password-dialog" aria-labelledby="reset-password-heading">
+        <div class="modal-card">
+            <button class="auth-dialog-close" type="button" aria-label="Close dialog" data-dialog-close>
+                <svg class="public-header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+
+            <div class="dialog-head">
+                <h2 id="reset-password-heading">Set a new password</h2>
+                <p>Choose a password between 8 and 72 characters.</p>
+            </div>
+
+            <form class="auth-form" action="login.php" method="POST" data-loading-form>
+                <?= auth_csrf_field() ?>
+                <input type="hidden" name="action" value="reset_password">
+                <input type="hidden" name="reset_token" value="<?= htmlspecialchars($resetToken, ENT_QUOTES, 'UTF-8') ?>">
+
+                <div class="auth-field">
+                    <label for="reset-password">New Password</label>
+                    <div class="password-field">
+                        <input type="password" id="reset-password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" aria-controls="reset-password" aria-label="Show password" aria-pressed="false" data-password-toggle>
+                            <svg class="password-toggle-icon" data-password-icon="visible" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="password-toggle-icon" data-password-icon="hidden" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                                <path d="M3 3l18 18M10.6 6.2A11.7 11.7 0 0 1 12 6c5.9 0 9.5 6 9.5 6a16.8 16.8 0 0 1-2.7 3.3M6.2 7.8A16.5 16.5 0 0 0 2.5 12s3.6 6 9.5 6c1.2 0 2.3-.2 3.3-.6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="reset-confirm-password">Confirm New Password</label>
+                    <input type="password" id="reset-confirm-password" name="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                </div>
+
+                <button type="submit" class="primary-button full-button" data-loading-text="Updating password...">Update Password</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="../assets/js/landing.js"></script>
     <script src="../assets/js/auth.js"></script>
     <script>
         <?php if ($showForgotDialog): ?>document.getElementById('forgot-password-dialog').showModal();<?php endif; ?>
         <?php if ($showResetDialog): ?>document.getElementById('reset-password-dialog').showModal();<?php endif; ?>
     </script>
-
 </body>
 </html>

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T00:00:00Z",
+  "title": "Design System: HIMS — Hardware Inventory Management System",
+  "extensions": {
+    "colorMeta": {
+      "oxblood": { "role": "primary", "displayName": "Accession Oxblood", "canonical": "#762b2b", "tonalRamp": ["#2b1010", "#451a1a", "#5d2222", "#762b2b", "#924643", "#ae6a64", "#c9948d", "#e2c1ba"] },
+      "oxblood-dark": { "role": "primary-deep", "displayName": "Deep Approval Oxblood", "canonical": "#572020", "tonalRamp": ["#1f0a0a", "#351212", "#48191a", "#572020", "#733535", "#8e504c", "#ab7169", "#c99b91"] },
+      "brass": { "role": "secondary", "displayName": "Brass Rule", "canonical": "#8f7038", "tonalRamp": ["#2b2110", "#493718", "#675122", "#8f7038", "#a98b53", "#c2a66a", "#d9c49a", "#ece0c9"] },
+      "brass-light": { "role": "secondary-light", "displayName": "Light Brass Mark", "canonical": "#c2a66a", "tonalRamp": ["#3a301b", "#5c4c2a", "#826c3d", "#a68b50", "#c2a66a", "#d4bf90", "#e6d8b7", "#f4eddd"] },
+      "paper": { "role": "neutral-bg", "displayName": "Archival Paper", "canonical": "#f4efe6", "tonalRamp": ["#2a2a25", "#48473f", "#676558", "#898577", "#aaa497", "#c9c4b7", "#e3ded3", "#f4efe6"] },
+      "paper-raised": { "role": "surface", "displayName": "Raised Ledger", "canonical": "#fffdf8", "tonalRamp": ["#30302a", "#4d4b42", "#6d6a5e", "#918c7d", "#b1ac9e", "#cfcabd", "#e8e4da", "#fffdf8"] },
+      "paper-sunk": { "role": "surface-sunken", "displayName": "Sunken Ledger", "canonical": "#e9e2d5", "tonalRamp": ["#282720", "#444138", "#635e51", "#857e6e", "#a49d8c", "#c5bead", "#dfd9ca", "#e9e2d5"] },
+      "ink": { "role": "text", "displayName": "Register Ink", "canonical": "#1b1c18", "tonalRamp": ["#0a0a08", "#12130f", "#171814", "#1b1c18", "#37382f", "#58594f", "#7e7f74", "#a8a89d"] },
+      "ink-soft": { "role": "text-soft", "displayName": "Soft Register Ink", "canonical": "#2d2e28", "tonalRamp": ["#10110e", "#1c1d19", "#24251f", "#2d2e28", "#47483f", "#63645a", "#83847a", "#a5a69c"] },
+      "ink-deep": { "role": "structure", "displayName": "Deep Register Ink", "canonical": "#151612", "tonalRamp": ["#070705", "#0e0f0c", "#12130f", "#151612", "#2c2d26", "#47483f", "#67685e", "#8c8d83"] },
+      "line": { "role": "border", "displayName": "Hairline Rule", "canonical": "#d5ccbb", "tonalRamp": ["#49463e", "#676257", "#898274", "#a9a292", "#c4bdad", "#d5ccbb", "#e8e2d7", "#f5f1ea"] },
+      "line-strong": { "role": "border-strong", "displayName": "Strong Hairline Rule", "canonical": "#aa9e8b", "tonalRamp": ["#3d392f", "#5b5547", "#7c7463", "#9a8f7c", "#aa9e8b", "#c1b7a7", "#d9d1c4", "#ece6dc"] },
+      "muted": { "role": "annotation", "displayName": "Muted Annotation", "canonical": "#585248", "tonalRamp": ["#191813", "#2c2821", "#413b31", "#575046", "#6f685c", "#8b8375", "#aaa294", "#cbc4b8"] },
+      "success": { "role": "success", "displayName": "Verified Green", "canonical": "#315f49", "tonalRamp": ["#0e2017", "#1a3828", "#294d3c", "#315f49", "#5a7d6b", "#859e90", "#afc2b6", "#d8e4dc"] },
+      "success-surface": { "role": "success-surface", "displayName": "Verified Surface Green", "canonical": "#e7f0e9", "tonalRamp": ["#1d3127", "#355344", "#537462", "#769484", "#9db4a4", "#c2d3c7", "#dbe8de", "#e7f0e9"] },
+      "success-border": { "role": "success-border", "displayName": "Verified Border Green", "canonical": "#8fb19e", "tonalRamp": ["#1e3328", "#365344", "#557464", "#779484", "#8fb19e", "#afc9b9", "#cfe0d5", "#e5eee8"] },
+      "warning": { "role": "warning", "displayName": "Catalogue Amber", "canonical": "#825a16", "tonalRamp": ["#241a08", "#402e10", "#61451a", "#825a16", "#a47d35", "#c2a66a", "#dec895", "#f2e6cf"] },
+      "warning-surface": { "role": "warning-surface", "displayName": "Catalogue Surface Amber", "canonical": "#f7ecd5", "tonalRamp": ["#3b321c", "#5e4e2b", "#856d3d", "#ad8d55", "#c2a66a", "#d8c093", "#ebdcc0", "#f7ecd5"] },
+      "warning-border": { "role": "warning-border", "displayName": "Catalogue Border Amber", "canonical": "#c2a66a", "tonalRamp": ["#3a301b", "#5c4c2a", "#826c3d", "#a68b50", "#c2a66a", "#d4bf90", "#e6d8b7", "#f4eddd"] },
+      "danger": { "role": "danger", "displayName": "Exception Oxblood", "canonical": "#9d382f", "tonalRamp": ["#290e0b", "#4a1915", "#6e2923", "#9d382f", "#b85c51", "#d18b81", "#e5b8b0", "#f4dbd6"] },
+      "danger-deep": { "role": "danger-deep", "displayName": "Deep Danger Oxblood", "canonical": "#842f2a", "tonalRamp": ["#230b09", "#3e1512", "#5d211d", "#842f2a", "#a34e45", "#bd7166", "#d79b8f", "#ecc5bb"] },
+      "danger-surface": { "role": "danger-surface", "displayName": "Exception Surface Rose", "canonical": "#f8e6e3", "tonalRamp": ["#3d1f1b", "#62352f", "#8b5148", "#ae7065", "#c99086", "#deb5ac", "#f0d5ce", "#f8e6e3"] },
+      "danger-border": { "role": "danger-border", "displayName": "Exception Border Rose", "canonical": "#c98d84", "tonalRamp": ["#3d221e", "#60382f", "#855043", "#ab6d61", "#c98d84", "#dbaaa2", "#ebcbc4", "#f6e6e1"] },
+      "focus": { "role": "focus", "displayName": "Brass Focus", "canonical": "#8f7038", "tonalRamp": ["#2b2110", "#493718", "#675122", "#8f7038", "#a98b53", "#c2a66a", "#d9c49a", "#ece0c9"] },
+      "focus-halo": { "role": "focus-halo", "displayName": "Translucent Brass Halo", "canonical": "rgba(143, 112, 56, .18)" },
+      "white": { "role": "utility", "displayName": "Ledger White", "canonical": "#fffdf8" },
+      "pure-white": { "role": "utility", "displayName": "Pure White", "canonical": "#ffffff" },
+      "white-05": { "role": "utility-overlay", "displayName": "Five Percent White", "canonical": "#ffffff0d" },
+      "selection": { "role": "utility", "displayName": "Selection Sand", "canonical": "#d9c79b" },
+      "nav-surface": { "role": "navigation", "displayName": "Navigation Ink", "canonical": "#23241f", "tonalRamp": ["#0c0d0b", "#151611", "#1b1c17", "#23241f", "#30312a", "#414239", "#57584e", "#74756a"] },
+      "nav-surface-raised": { "role": "navigation-surface", "displayName": "Raised Navigation Ink", "canonical": "#30312a", "tonalRamp": ["#11120f", "#1b1c17", "#25261f", "#30312a", "#3d3e35", "#4e4f44", "#636459", "#7d7e73"] },
+      "nav-text": { "role": "navigation-text", "displayName": "Navigation Text", "canonical": "#dcd6c8", "tonalRamp": ["#454238", "#665f52", "#8b8374", "#aaa396", "#dcd6c8", "#e7e2d7", "#f0ece3", "#f8f6f0"] },
+      "nav-muted": { "role": "navigation-muted", "displayName": "Navigation Annotation", "canonical": "#a39b8c", "tonalRamp": ["#39362e", "#554e42", "#756c5c", "#93897a", "#a39b8c", "#bdb5a7", "#d4cec2", "#e7e2d8"] },
+      "nav-active": { "role": "navigation-active", "displayName": "Navigation Active Oxblood", "canonical": "#5a2c2b", "tonalRamp": ["#1e0d0d", "#331717", "#482121", "#5a2c2b", "#754441", "#8f605c", "#aa827d", "#c7a7a1"] },
+      "nav-accent": { "role": "navigation-accent", "displayName": "Navigation Brass Mark", "canonical": "#c2a66a", "tonalRamp": ["#3a301b", "#5c4c2a", "#826c3d", "#a68b50", "#c2a66a", "#d4bf90", "#e6d8b7", "#f4eddd"] },
+      "row-hover": { "role": "table-hover", "displayName": "Row Hover Paper", "canonical": "#efe8dc" },
+      "brass-icon": { "role": "utility-accent", "displayName": "Brass Icon Mark", "canonical": "#c2a66a" },
+      "warm-highlight": { "role": "utility-accent", "displayName": "Warm Highlight", "canonical": "#c2a66a" },
+      "warm-sand": { "role": "utility-accent", "displayName": "Warm Sand", "canonical": "#f1c49e" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Landing Display", "purpose": "Hero headline only; compact, institutional, and never more than three lines." },
+      "headline": { "displayName": "Section Headline", "purpose": "Landing sections, page headings, and major page statements." },
+      "title": { "displayName": "Ledger Title", "purpose": "Panels, dialogs, and record names." },
+      "body": { "displayName": "Register Body", "purpose": "Default reading text and table cells." },
+      "label": { "displayName": "Mono Annotation", "purpose": "Identifiers, counts, dates, statuses, buttons, and column headers." },
+      "micro": { "displayName": "Micro Annotation", "purpose": "Dense table metadata and compact register notes." },
+      "caption": { "displayName": "Caption", "purpose": "Secondary row copy and quiet metadata." },
+      "small": { "displayName": "Small Copy", "purpose": "Dense mono labels and helper text." },
+      "table": { "displayName": "Table Text", "purpose": "Dense table cells and compact supporting copy." },
+      "field": { "displayName": "Field Text", "purpose": "Input and control text." },
+      "body-lg": { "displayName": "Large Body", "purpose": "Slightly emphasized reading copy." },
+      "subhead": { "displayName": "Subhead", "purpose": "Panel and landing subheads." },
+      "section": { "displayName": "Section", "purpose": "Section-level statements and prominent values." },
+      "metric-sm": { "displayName": "Small Metric", "purpose": "Compact numeric summaries." },
+      "metric": { "displayName": "Metric", "purpose": "Register counts and summary values." },
+      "panel-title": { "displayName": "Panel Title", "purpose": "Large panel titles and dialog leads." },
+      "page": { "displayName": "Page Title", "purpose": "App page headings." },
+      "h1": { "displayName": "Heading One", "purpose": "Topbar and auth primary heading." },
+      "h2": { "displayName": "Heading Two", "purpose": "Dialog and section heading." },
+      "h3": { "displayName": "Heading Three", "purpose": "Panel and record heading." },
+      "hero-compact": { "displayName": "Compact Hero", "purpose": "Smallest landing hero step." },
+      "hero-mid": { "displayName": "Mid Hero", "purpose": "Medium landing hero step." },
+      "hero-large": { "displayName": "Large Hero", "purpose": "Default landing hero step." }
+    },
+    "shadows": [
+      { "name": "ambient-panel", "value": "0 8px 24px rgba(27, 28, 24, 0.10)", "purpose": "Gives major register panels and the public access card a quiet lift." },
+      { "name": "dialog-lift", "value": "0 18px 44px rgba(27, 28, 24, 0.18)", "purpose": "Separates dialogs and the landing access moment from the page." }
+    ],
+    "motion": [
+      { "name": "ease-ledger", "value": "cubic-bezier(0.2, 0.7, 0.2, 1)", "purpose": "Sidebar collapse and authored mechanical transitions." },
+      { "name": "duration-fast", "value": "120ms", "purpose": "Small state changes such as tooltips and focus feedback." },
+      { "name": "duration-standard", "value": "240ms", "purpose": "Drawer, sidebar, and dialog entrance transitions." }
+    ],
+    "breakpoints": [
+      { "name": "desktop-dense", "value": "1180px" },
+      { "name": "nav-drawer", "value": "900px" },
+      { "name": "landing-menu", "value": "860px" },
+      { "name": "stacked-content", "value": "700px" },
+      { "name": "compact-hero", "value": "480px" }
+    ],
+    "layout": [
+      { "name": "sidebar-expanded", "value": "208px" },
+      { "name": "sidebar-collapsed", "value": "64px" },
+      { "name": "topbar-height", "value": "72px" },
+      { "name": "content-max", "value": "1440px" },
+      { "name": "landing-container", "value": "1320px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single approval action for a register entry, form, or decision.",
+      "html": "<button class='ds-btn-primary'>SAVE RECORD</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 10px 16px; border: 1px solid var(--oxblood); border-radius: 0; background: var(--oxblood); color: #fffdf8; font: 600 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; } .ds-btn-primary:hover { border-color: var(--oxblood-dark); background: var(--oxblood-dark); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quiet companion action that never competes with approval.",
+      "html": "<button class='ds-btn-secondary'>VIEW ALL</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--paper-raised); color: var(--ink); font: 600 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; } .ds-btn-secondary:hover { border-color: var(--ink); background: var(--paper-sunk); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Field Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "A square paper input with a brass focus state.",
+      "html": "<label class='ds-field'><span>ASSET TAG</span><input class='ds-input' type='text' value='LAP-0042'></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 7px; color: var(--ink); font: 600 10px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; } .ds-input { min-height: 42px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.45 var(--font-sans); outline: none; } .ds-input:hover { border-color: var(--ink); } .ds-input:focus-visible { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(143, 112, 56, .18); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "A ruled mono state marker used in tables, details, and dialogs.",
+      "html": "<span class='ds-status ds-status-assigned'>Assigned</span>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 0; color: var(--muted); font: 600 10px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; } .ds-status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ''; } .ds-status-assigned { border-color: var(--warning-border); background: var(--warning-surface); color: var(--warning); } .ds-status-available { border-color: var(--success-border); background: var(--success-surface); color: var(--success); }"
+    },
+    {
+      "name": "Summary Card",
+      "kind": "card",
+      "refersTo": "summary-card",
+      "description": "A flat ledger tile for one authoritative count or value.",
+      "html": "<article class='ds-summary'><div class='ds-summary-top'><span>ASSETS</span><span>42</span></div><h3>42</h3><p>catalogued units</p></article>",
+      "css": ".ds-summary { min-height: 116px; display: flex; flex-direction: column; padding: 18px 20px; border: 1px solid var(--line); border-top: 3px solid var(--brass); border-radius: 0; background: var(--paper-raised); box-shadow: 0 8px 24px rgba(27, 28, 24, 0.10); } .ds-summary-top { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font: 600 11px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; } .ds-summary h3 { margin: auto 0 4px; font: 600 26px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; } .ds-summary p { margin: 0; color: var(--muted); font: 400 12px/1.4 var(--font-sans); }"
+    },
+    {
+      "name": "Ledger Table",
+      "kind": "card",
+      "refersTo": "summary-card",
+      "description": "The primary evidence surface: ruled rows, mono headers, and real records.",
+      "html": "<div class='ds-table-wrap'><table class='ds-table'><thead><tr><th>ASSET TAG</th><th>ITEM</th><th>STATUS</th></tr></thead><tbody><tr><td>LAP-0042</td><td>ThinkPad T14</td><td>Assigned</td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 0; background: var(--paper-raised); box-shadow: 0 8px 24px rgba(27, 28, 24, 0.10); } .ds-table { width: 100%; border-collapse: collapse; white-space: nowrap; } .ds-table th { padding: 11px 18px; border-bottom: 1px solid var(--line); background: var(--paper-sunk); color: var(--muted); font: 600 10px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; text-align: left; } .ds-table td { padding: 12px 18px; border-bottom: 1px solid var(--line); color: var(--ink); font: 400 13px/1.4 var(--font-sans); } .ds-table tbody tr:hover { background: #efe8dc; }"
+    },
+    {
+      "name": "Navigation Index",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "The grouped 208px rail that behaves like an index of inventory drawers.",
+      "html": "<nav class='ds-nav'><a class='ds-nav-link ds-nav-active' href='#'><svg viewBox='0 0 16 16' aria-hidden='true'><path d='M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z'/></svg>Overview</a><a class='ds-nav-link' href='#'><svg viewBox='0 0 16 16' aria-hidden='true'><path d='M8 1l6 3v8l-6 3-6-3V4z'/></svg>Assets</a></nav>",
+      "css": ".ds-nav { display: grid; gap: 3px; width: 208px; padding: 16px 12px; background: var(--nav-surface); } .ds-nav-link { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 8px; border-left: 3px solid transparent; color: var(--nav-text); font: 500 13px/1.4 var(--font-sans); text-decoration: none; } .ds-nav-link svg { width: 16px; height: 16px; fill: var(--nav-muted); } .ds-nav-link:hover { background: var(--nav-surface-raised); color: var(--white); } .ds-nav-active { border-left-color: var(--oxblood); background: var(--nav-active); color: var(--white); } .ds-nav-active svg { fill: var(--nav-accent); } .ds-nav-link:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: -2px; }"
+    },
+    {
+      "name": "Public Header",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "One ruled navigation frame for public landing and account pages; it carries no inventory data and centers Home, Service, Custody, and About before the account actions.",
+      "html": "<header class='ds-public-header'><a class='ds-public-brand' href='#'><span>H</span><strong>HIMS</strong></a><nav><a href='#'>Home</a><a href='#'>Service</a><a href='#'>Custody</a><a href='#'>About</a></nav><a class='ds-public-action ds-public-action-link' href='#'>Sign in</a><a class='ds-public-action' href='#'>Request access</a></header>",
+      "css": ".ds-public-header { position: sticky; top: 0; z-index: 100; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; min-height: 74px; border-bottom: 2px solid var(--ink); background: var(--paper); } .ds-public-brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; } .ds-public-brand span { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--brass); color: var(--oxblood); font: 600 13px/1 var(--font-mono); } .ds-public-brand strong { font-size: 16px; letter-spacing: 0.12em; } .ds-public-header nav { display: flex; justify-content: center; gap: 28px; } .ds-public-header nav a { color: var(--muted); font-size: 13px; text-decoration: none; } .ds-public-action { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border: 1px solid var(--oxblood); background: var(--oxblood); color: #fffdf8; font: 600 12px/1 var(--font-sans); text-decoration: none; } .ds-public-action-link { border: 0; background: transparent; color: var(--ink); }"
+    },
+    {
+      "name": "Account Controls",
+      "kind": "custom",
+      "refersTo": "input-field",
+      "description": "A consistent centered account shell with stable desktop dimensions, back navigation in the dark column, icon password visibility on account and landing fields, and a verification dialog with server-confirmed resend outcomes.",
+      "html": "<div class='ds-account'><a class='ds-back' href='#'>Back to site</a><button class='ds-eye' type='button' aria-label='Show password' aria-pressed='false'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z'></path></svg></button></div>",
+      "css": ".ds-account { width: min(960px, calc(100% - 40px)); margin: 28px auto; display: grid; grid-template-columns: minmax(260px, .78fr) minmax(0, 1.22fr); border: 1px solid var(--line-strong); background: var(--paper-raised); } .ds-account > * { padding: 28px; } .ds-back { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font: 600 11px/1.3 var(--font-mono); text-decoration: none; text-transform: uppercase; } .ds-back:hover { color: var(--oxblood); } .ds-account .ds-back { color: var(--nav-muted); } .ds-account .ds-back:hover { color: var(--white); } .ds-eye { width: 44px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; } .ds-eye svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }"
+    },
+    {
+      "name": "Layered Analytics Preview",
+      "kind": "custom",
+      "refersTo": "summary-card",
+      "description": "Presentation-only public preview with fictional hardcoded charts in three translucent panels over a schematic application surface; static skeleton backdrop, illustrative badge, and permanent sample-data footer note; hover elevates card to foreground only; never exposes live records.",
+      "html": "<section class='ds-analytics'><div class='ds-stage'><div class='ds-app' aria-hidden='true'><div class='ds-rail'><span>HIMS</span><span></span><span></span></div><div class='ds-work'><div class='ds-bar'><span>Dashboard</span><span></span></div><div class='ds-charts'><div class='ds-chart'><span></span><i></i><i></i><i></i></div><div class='ds-chart'><span></span><i></i><i></i></div></div></div></div><article class='ds-float ds-overview'><div class='ds-head'>Inventory Overview <span>Illustrative</span></div><div class='ds-bars'><div><span>Laptops</span><i><b></b></i><strong>42</strong></div><div><span>Desktops</span><i><b></b></i><strong>28</strong></div></div></article><article class='ds-float ds-trends'><div class='ds-head'>Asset Trends <span>Illustrative</span></div><svg viewBox='0 0 200 70'><polyline points='10,52 50,44 90,48 130,30 170,24 194,18'></polyline></svg></article><article class='ds-float ds-maintenance'><div class='ds-head'>Maintenance <span>Illustrative</span></div><div class='ds-stack'><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></div></article></div></section>",
+      "css": ".ds-analytics { perspective: 1400px; } .ds-stage { position: relative; height: 320px; transform-style: preserve-3d; } .ds-app { position: absolute; inset: 14px 2% 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); border: 1px solid var(--line-strong); background: var(--paper-raised); opacity: 0.82; transform: rotateX(3deg) rotateY(-3deg) translateZ(-80px); } .ds-rail { display: grid; align-content: start; gap: 12px; padding: 18px 12px; background: var(--nav-surface); } .ds-rail span { height: 6px; background: rgba(255,255,255,0.22); } .ds-rail span:first-child { height: auto; color: var(--white); font: 600 12px/1 var(--font-mono); letter-spacing: 0.16em; } .ds-bar { height: 42px; display: flex; align-items: center; gap: 14px; padding-inline: 16px; border-bottom: 1px solid var(--line); } .ds-bar span:first-child { font: 600 11px/1.3 var(--font-mono); text-transform: uppercase; } .ds-bar span:last-child { width: 100px; height: 18px; margin-left: auto; border: 1px solid var(--line); background: var(--paper-sunk); } .ds-charts { display: grid; grid-template-columns: 1.25fr .75fr; gap: 12px; padding: 14px 16px; } .ds-chart { display: flex; align-items: flex-end; gap: 8px; min-height: 110px; padding: 12px; border: 1px solid var(--line); background: var(--paper); } .ds-chart span { width: 50%; height: 6px; margin-bottom: auto; background: rgba(45,44,40,0.2); } .ds-chart i { width: 12%; height: 48%; background: rgba(118,43,43,0.24); } .ds-chart i:nth-child(3) { height: 74%; background: rgba(143,112,56,0.3); } .ds-chart i:nth-child(4) { height: 58%; background: rgba(49,95,73,0.26); } .ds-float { position: absolute; border: 1px solid var(--line-strong); background: linear-gradient(145deg, rgba(255,253,248,0.96), rgba(242,236,226,0.88)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.82), 0 18px 36px rgba(27,28,24,0.14); backdrop-filter: blur(5px); } .ds-head { display: flex; justify-content: space-between; gap: 10px; min-height: 42px; padding: 10px 12px; border-bottom: 1px solid var(--line-strong); background: rgba(248,244,235,0.82); font-size: 12px; } .ds-head span { color: var(--muted); font: 600 9px/1.3 var(--font-mono); text-transform: uppercase; } .ds-overview { z-index: 4; top: 40px; left: 2%; width: 36%; transform: rotateY(8deg) rotateZ(-1.5deg) translateZ(88px); } .ds-trends { z-index: 3; top: 8px; left: 34%; width: 36%; transform: rotateX(2deg) rotateY(-4deg) rotateZ(1deg) translateZ(56px); } .ds-maintenance { z-index: 2; top: 76px; right: 2%; width: 32%; transform: rotateY(-9deg) rotateZ(2.5deg) translateZ(28px); } .ds-bars { display: grid; gap: 7px; padding: 12px; } .ds-bars div { display: grid; grid-template-columns: 62px minmax(0,1fr) 22px; gap: 8px; align-items: center; font-size: 10px; } .ds-bars i { height: 7px; background: var(--paper-sunk); } .ds-bars b { display: block; width: 42%; height: 100%; background: var(--oxblood); } .ds-bars strong { font: 600 10px/1 var(--font-mono); text-align: right; } .ds-float svg { display: block; width: calc(100% - 24px); height: 70px; margin: 12px; overflow: visible; } .ds-float polyline { fill: none; stroke: var(--oxblood); stroke-width: 2; } .ds-stack { display: grid; gap: 7px; padding: 12px; } .ds-stack span { display: flex; gap: 2px; height: 9px; background: var(--paper-sunk); } .ds-stack i { width: 24%; background: var(--danger); } .ds-stack i:nth-child(2) { background: var(--brass); } .ds-stack i:nth-child(3) { background: var(--success); } @media (max-width: 760px) { .ds-analytics { perspective: none; } .ds-stage { display: grid; gap: 12px; height: auto; transform: none; } .ds-app { opacity: 0.28; transform: none; } .ds-float, .ds-overview, .ds-trends, .ds-maintenance { position: relative; inset: auto; width: 100%; background: var(--paper-raised); transform: none; backdrop-filter: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Accession Register",
+    "overview": "HIMS reads like a maintained register, not a generic dashboard. Warm paper surfaces, ruled hairlines, tabular numerals, and a deep oxblood stamp create the feeling of a record that has been carefully opened, entered, and signed. Brass marks and mono annotations carry provenance; color is rare and administrative, never decorative.\n\nThe system is dense, calm, and accountable. Tables are primary evidence, cards are flat ledger panels, and navigation behaves like a set of indexed drawers. Motion in the register is minimal and mechanical: a drawer opens, a bar extends, a dialog settles. The public landing shows the same register language as a layered analytics study: a large application surface behind three translucent chart panels with restrained perspective, static skeleton backdrop, and entirely fictional sample values marked by a permanent footer note. Hover elevates a card to the foreground without hiding content. Public pages share one ruled topbar with centered Home, Service, Custody, and About links and never expose live inventory data. Nothing glows or performs for attention.",
+    "keyCharacteristics": ["Paper-first surfaces with visible ink rules and tabular information.", "Square ledger panels, brass accents, and oxblood approval marks.", "IBM Plex Sans for voice; IBM Plex Mono for identifiers, labels, and counts.", "Responsive app shell with a collapsible, role-aware index.", "Shared public topbar on landing and account pages with centered Home, Service, Custody, and About links and no live inventory data.", "Public analytics previews as three semi-transparent floating panels—Inventory Overview, Asset Trends, and Maintenance—layered over a large abstract application interface."],
+    "rules": [
+      { "name": "The Oxblood Stamp Rule", "body": "Oxblood is reserved for actions and decisions: approve, submit, active, stamped. It never becomes a background texture or decorative gradient.", "section": "colors" },
+      { "name": "The Brass Rule", "body": "Brass appears as a line, dot, stamp border, or focus ring. It does not become large filled surfaces.", "section": "colors" },
+      { "name": "The Mono Ledger Rule", "body": "Asset tags, counts, dates, statuses, and section labels use IBM Plex Mono. Prose never uses mono for emphasis.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Cards, rows, and panels have square corners and 1px borders. Shadows are not the default way to separate content; the public landing's layered analytics composition is the deliberate exception, using shallow perspective, translucency, and soft offset shadows.", "section": "elevation" },
+      { "name": "The Index Rail Rule", "body": "The desktop rail is 208px expanded and 64px collapsed; narrow viewports always show a 208px drawer with readable labels.", "section": "layout" },
+      { "name": "The Layered Preview Rule", "body": "The landing analytics panels are explicitly illustrative presentation copy, not register evidence; every value is fictional and hardcoded, panels carry a static skeleton backdrop and a permanent sample-data footer note, and hover only brings a card to the foreground with subtle elevation.", "section": "components" },
+      { "name": "The Public Data Boundary Rule", "body": "Counts, register rows, custodians, and stamped dates live only behind authentication. Public pages may describe the system but never display live inventory state.", "section": "layout" }
+    ],
+    "dos": [
+      "Do use ruled hairlines, square panels, and tabular mono values to build hierarchy.",
+      "Do keep oxblood rare and purposeful: primary actions, active decisions, and stamps.",
+      "Do preserve real database values in every authenticated count, table, and register extract.",
+      "Do keep public pages free of live register data, use the shared topbar, and place the account back link in the dark first column.",
+      "Do keep the landing analytics composition quiet, legible, aligned, and secondary to the headline and account actions.",
+      "Do collapse the sidebar to icons at desktop and use a drawer under 900px."
+    ],
+    "donts": [
+      "Don't add kicker or eyebrow labels above headings; a section number is allowed when it is content.",
+      "Don't use rounded pill cards, blue-tinted shadows, or gradient text.",
+      "Don't use fake metrics in register surfaces; the landing analytics panels are the only explicitly illustrative charts, and every value is presentation-only.",
+      "Don't use cartoon hardware illustrations, exaggerated shadows, or playful animations in the landing composition.",
+      "Don't expose live counts, register tables, custodian names, or stamped dates on public pages.",
+      "Don't replace the mono register language with generic uppercase sans labels."
+    ]
+  }
+}

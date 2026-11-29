@@ -2,8 +2,8 @@
 require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 $canManageHardware = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
-$pageTitle       = "Hardware Inventory";
-$pageDescription = "Browse and manage all hardware assets";
+$pageTitle       = "Asset Register";
+$pageDescription = "Browse, record, and maintain hardware assets.";
 $pageStyles      = ["hardware"];
 
 $categories = $pdo->query("SELECT category_name FROM categories ORDER BY category_name")->fetchAll(PDO::FETCH_COLUMN);
@@ -17,12 +17,6 @@ $statuses = [
     "Under Maintenance" => "maintenance",
 ];
 
-function hw(string $tag, string $name, string $category, string $brand, string $model,
-            string $location, string $condition, string $status, string $serial = "",
-            string $purchaseDate = "", string $purchaseCost = "", string $description = ""): array {
-    return compact("tag", "name", "category", "brand", "model", "location", "serial",
-                   "purchaseDate", "purchaseCost", "description", "condition", "status");
-}
 
 $sql = "SELECT
             h.asset_tag AS tag,
@@ -104,7 +98,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
                     <?php if ($canManageHardware): ?>
                     <button type="button" class="primary-button add-button" id="addButton">
-                        <i class="bi bi-plus-lg"></i> Add Hardware
+                        <i class="bi bi-plus-lg"></i> Add Asset
                     </button>
                     <?php endif; ?>
                 </div>
@@ -115,7 +109,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <thead>
                             <tr>
                                 <th>Asset Tag</th>
-                                <th>Hardware Name</th>
+                                <th>Asset Name</th>
                                 <th>Category</th>
                                 <th>Brand / Model</th>
                                 <th>Location</th>
@@ -156,7 +150,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
         <form id="hardwareForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="formTitle">Add Hardware</h2>
+                <h2 id="formTitle">Add Asset</h2>
                 <button type="button" class="close-button" data-close aria-label="Close">×</button>
             </div>
 
@@ -216,7 +210,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal modal-small" id="viewDialog" aria-labelledby="viewTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="viewTitle">Hardware Details</h2>
+                <h2 id="viewTitle">Asset Details</h2>
                 <button type="button" class="close-button" data-close aria-label="Close">×</button>
             </div>
             <dl class="detail-list" id="detailList"></dl>
@@ -235,7 +229,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal modal-small" id="deleteDialog" aria-labelledby="deleteTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="deleteTitle">Delete hardware?</h2>
+                <h2 id="deleteTitle">Delete asset?</h2>
                 <button type="button" class="close-button" data-close aria-label="Close">×</button>
             </div>
             <p class="delete-text" id="deleteText"></p>
@@ -363,7 +357,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             form.reset();
             $("formError").hidden = true;
             form.elements.tag.readOnly = Boolean(tag);
-            $("formTitle").textContent = tag ? "Edit Hardware" : "Add Hardware";
+            $("formTitle").textContent = tag ? "Edit Asset" : "Add Asset";
             $("formSubmit").textContent = tag ? "Save Changes" : "Add to List";
 
             if (tag) {

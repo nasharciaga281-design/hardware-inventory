@@ -1,30 +1,31 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
-require_once __DIR__ . '/../../backend/helpers/active_employees.php';
 auth_require_user();
 $canManageAssignments = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
 
-$pageTitle       = "Assignments";
-$pageDescription = "Hardware issued to active employees";
+$pageTitle       = "Assignment Register";
+$pageDescription = "Track issued assets, custodians, and return dates.";
 $pageStyles      = ["assignments"];
 
 $catalog = $pdo->query("SELECT asset_tag, hardware_name FROM hardware WHERE status = 'Available' ORDER BY asset_tag")
     ->fetchAll(PDO::FETCH_KEY_PAIR);
 
-$employees = active_employee_options($pdo);
+$users = array_map(static function (array $row): array {
+    $row['id'] = (int) $row['id'];
+    return $row;
+}, $pdo->query("SELECT user_id AS id, CONCAT(first_name, ' ', last_name) AS name, email FROM users WHERE approval_status = 'Approved' AND account_status = 'Enabled' ORDER BY first_name, last_name")
+    ->fetchAll(PDO::FETCH_ASSOC));
 
 $assignments = array_map(static function (array $row): array {
     $row['id'] = (int) $row['id'];
     return $row;
 }, $pdo->query(
     "SELECT a.assignment_id AS id, h.asset_tag AS tag, h.hardware_name AS hardware,
-            CONCAT_WS(' ', e.first_name, e.middle_name, e.last_name) AS user,
-            COALESCE(NULLIF(e.work_email, ''), u.email, '') AS email,
+            CONCAT(u.first_name, ' ', u.last_name) AS user, u.email AS email,
             a.assigned_date AS assigned, a.expected_return AS expected, a.returned_date AS returned
      FROM assignments a
      INNER JOIN hardware h ON h.hardware_id = a.hardware_id
-     INNER JOIN employees e ON e.employee_id = a.employee_id
-     LEFT JOIN users u ON u.user_id = e.user_id
+     INNER JOIN users u ON u.user_id = a.user_id
      ORDER BY a.assigned_date DESC, a.assignment_id DESC"
 )->fetchAll(PDO::FETCH_ASSOC));
 
@@ -83,7 +84,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 <div class="table-toolbar" id="toolbar">
                     <label class="search-field">
                         <i class="bi bi-search" aria-hidden="true"></i>
-                        <input type="search" data-filter="search" placeholder="Search asset tag, hardware or employee" aria-label="Search assignments">
+                        <input type="search" data-filter="search" placeholder="Search asset tag, hardware or user" aria-label="Search assignments">
                     </label>
 
                     <select class="filter-select" data-filter="status" aria-label="Filter by status">
@@ -154,10 +155,10 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <select name="tag" id="hardwareSelect" required></select>
                 </label>
                 <label class="field full">Assigned To
-                    <select name="employee_id" id="employeeSelect" required>
-                        <option value="">Select active employee</option>
-                        <?php foreach ($employees as $employee): ?>
-                            <option value="<?= (int) $employee["id"] ?>"><?= e($employee["name"]) ?><?= $employee["email"] !== "" ? " · " . e($employee["email"]) : "" ?></option>
+                    <select name="user_id" id="employeeSelect" required>
+                        <option value="">Select user</option>
+                        <?php foreach ($users as $user): ?>
+                            <option value="<?= (int) $user["id"] ?>"><?= e($user["name"]) ?> · <?= e($user["email"]) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -210,7 +211,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal" id="returnDialog" aria-labelledby="returnTitle">
         <form id="returnForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="returnTitle">Mark as returned</h2>
+                <h2 id="returnTitle">Record return</h2>
                 <button type="button" class="close-button" data-close aria-label="Close">×</button>
             </div>
             <p class="dialog-text" id="returnText"></p>

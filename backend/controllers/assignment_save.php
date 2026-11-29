@@ -3,7 +3,6 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
-require_once __DIR__ . '/../helpers/active_employees.php';
 auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
 
 function valid_date(string $value): bool
@@ -14,14 +13,14 @@ function valid_date(string $value): bool
 
 try {
     $tag = trim($_POST['tag'] ?? '');
-    $employeeId = (int) ($_POST['employee_id'] ?? 0);
+    $userId = (int) ($_POST['user_id'] ?? 0);
     $assigned = trim($_POST['assigned'] ?? '');
     $expected = trim($_POST['expected'] ?? '');
 
     if ($tag === '') {
         throw new Exception('Please select a hardware item.');
     }
-    if ($employeeId <= 0) {
+    if ($userId <= 0) {
         throw new Exception('Please select who the hardware is assigned to.');
     }
     if (!valid_date($assigned) || !valid_date($expected)) {
@@ -43,15 +42,16 @@ try {
         throw new Exception('This hardware is not available (current status: ' . $hardware['status'] . ').');
     }
 
-    $employee = active_employee_for_update($pdo, $employeeId);
-    if (!$employee) {
-        throw new Exception('Selected employee is not active or has no active account.');
+    $stmt = $pdo->prepare("SELECT 1 FROM users WHERE user_id = ? AND approval_status = 'Approved' AND account_status = 'Enabled'");
+    $stmt->execute([$userId]);
+    if (!$stmt->fetchColumn()) {
+        throw new Exception('Selected user is not an approved, enabled account.');
     }
 
     $stmt = $pdo->prepare(
-        'INSERT INTO assignments (hardware_id, employee_id, assigned_date, expected_return) VALUES (?, ?, ?, ?)'
+        'INSERT INTO assignments (hardware_id, user_id, assigned_date, expected_return) VALUES (?, ?, ?, ?)'
     );
-    $stmt->execute([(int) $hardware['hardware_id'], $employeeId, $assigned, $expected]);
+    $stmt->execute([(int) $hardware['hardware_id'], $userId, $assigned, $expected]);
 
     $pdo->prepare("UPDATE hardware SET status = 'Assigned' WHERE hardware_id = ?")
         ->execute([(int) $hardware['hardware_id']]);

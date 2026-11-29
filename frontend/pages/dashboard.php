@@ -2,99 +2,143 @@
 require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_user();
 
-$pageTitle       = "Dashboard";
-$pageDescription = "Overview of your organization's hardware.";
+$pageTitle       = "Register Overview";
+$pageDescription = "Inventory position and recent register activity.";
 $pageStyles      = ["dashboard"];
 
-$inventoryValue = 621640;
+$palette = ["blue", "green", "amber", "teal", "purple", "red"];
 
+$niceDate = static fn(?string $value): string => $value ? date("M j, Y", strtotime($value)) : "—";
+$code     = static fn(string $prefix, $id): string => $prefix . "-" . str_pad((string) $id, 3, "0", STR_PAD_LEFT);
+
+$inventoryValue = (float) $pdo->query("SELECT COALESCE(SUM(purchase_cost), 0) FROM hardware")->fetchColumn();
+$repairSpend    = (float) $pdo->query("SELECT COALESCE(SUM(repair_cost), 0) FROM maintenance")->fetchColumn();
+$categoryTotal  = (int) $pdo->query("SELECT COUNT(*) FROM categories")->fetchColumn();
+
+$statusRows = $pdo->query("SELECT status, COUNT(*) FROM hardware GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
 $statusCounts = [
-    "available"   => 15,
-    "assigned"    => 4,
-    "maintenance" => 2,
+    "available"   => (int) ($statusRows["Available"] ?? 0),
+    "assigned"    => (int) ($statusRows["Assigned"] ?? 0),
+    "maintenance" => (int) ($statusRows["Under Maintenance"] ?? 0),
 ];
 
-$categories = [
-    ["label" => "Laptops",     "count" => 5, "color" => "blue"],
-    ["label" => "Desktops",    "count" => 4, "color" => "green"],
-    ["label" => "Monitors",    "count" => 3, "color" => "amber"],
-    ["label" => "Printers",    "count" => 3, "color" => "teal"],
-    ["label" => "Networking",  "count" => 3, "color" => "purple"],
-    ["label" => "Peripherals", "count" => 3, "color" => "red"],
-];
+$categories     = [];
+$categoryValues = [];
+$categoryRows = $pdo->query(
+    "SELECT c.category_name AS label, COUNT(h.hardware_id) AS item_count,
+            COALESCE(SUM(h.purchase_cost), 0) AS total_value
+     FROM categories c
+     LEFT JOIN hardware h ON h.category_id = c.category_id
+     GROUP BY c.category_id, c.category_name
+     ORDER BY item_count DESC, c.category_name
+     LIMIT 6"
+)->fetchAll(PDO::FETCH_ASSOC);
+foreach ($categoryRows as $index => $row) {
+    $categories[]     = ["label" => $row["label"], "count" => (int) $row["item_count"], "color" => $palette[$index]];
+    $categoryValues[] = ["label" => $row["label"], "value" => (float) $row["total_value"], "color" => $palette[$index]];
+}
 
-$conditions = [
-    ["label" => "New",  "count" => 5,  "color" => "green"],
-    ["label" => "Good", "count" => 11, "color" => "blue"],
-    ["label" => "Fair", "count" => 4,  "color" => "amber"],
-    ["label" => "Poor", "count" => 1,  "color" => "red"],
-];
+$conditionRows = $pdo->query("SELECT condition_status, COUNT(*) FROM hardware GROUP BY condition_status")->fetchAll(PDO::FETCH_KEY_PAIR);
+$conditions = [];
+foreach (["New" => "green", "Good" => "blue", "Fair" => "amber", "Poor" => "red"] as $label => $color) {
+    $conditions[] = ["label" => $label, "count" => (int) ($conditionRows[$label] ?? 0), "color" => $color];
+}
 
-$recentHardware = [
-    ["tag" => "PER-0002", "name" => "Logitech C920 Webcam",     "category" => "Peripherals", "location" => "Conference Room",        "status" => "Available"],
-    ["tag" => "MON-0001", "name" => "Dell P2422H Monitor",      "category" => "Monitors",    "location" => "Computer Laboratory 1",  "status" => "Available"],
-    ["tag" => "PER-0001", "name" => "Epson EB-X51 Projector",   "category" => "Peripherals", "location" => "Conference Room",        "status" => "Available"],
-    ["tag" => "DSK-0004", "name" => "Lenovo ThinkCentre M70q",  "category" => "Desktops",    "location" => "Computer Laboratory 1",  "status" => "Available"],
-    ["tag" => "NET-0003", "name" => "MikroTik hEX RB750Gr3",    "category" => "Networking",  "location" => "Server Room",            "status" => "Available"],
-    ["tag" => "DSK-0003", "name" => "HP EliteDesk 800 G6",      "category" => "Desktops",    "location" => "Finance Department",     "status" => "Assigned"],
-];
+$recentHardware = $pdo->query(
+    "SELECT h.asset_tag AS tag, h.hardware_name AS name, c.category_name AS category,
+            l.location_name AS location, h.status
+     FROM hardware h
+     INNER JOIN categories c ON c.category_id = h.category_id
+     INNER JOIN locations l ON l.location_id = h.location_id
+     ORDER BY h.hardware_id DESC
+     LIMIT 6"
+)->fetchAll(PDO::FETCH_ASSOC);
 
-$maintenance = [
-    ["issue" => "Paper jam and roller wear",   "tag" => "PRN-0002", "item" => "Brother HL-L2350DW",    "category" => "Printer",    "date" => "Oct 24, 2026", "cost" => 1450, "status" => "Ongoing"],
-    ["issue" => "Battery does not hold charge", "tag" => "LAP-0005", "item" => "Acer TravelMate P2",    "category" => "Laptop",     "date" => "Oct 20, 2026", "cost" => 3200, "status" => "Ongoing"],
-    ["issue" => "Port 12 not linking",          "tag" => "NET-0001", "item" => "Cisco Catalyst 2960 Switch", "category" => "Network", "date" => "Sep 18, 2026", "cost" => 0,    "status" => "Completed"],
-    ["issue" => "Flickering display",           "tag" => "MON-0003", "item" => "Samsung S24R350",       "category" => "Monitor",    "date" => "Aug 14, 2026", "cost" => 2100, "status" => "Completed"],
-    ["issue" => "Slow boot, failing HDD",       "tag" => "DSK-0001", "item" => "Dell OptiPlex 7010",    "category" => "Desktop",    "date" => "Jul 2, 2026",  "cost" => 2850, "status" => "Completed"],
-];
+$maintenance = array_map(static function (array $row) use ($niceDate): array {
+    $row["date"] = $niceDate($row["date"]);
+    $row["cost"] = (float) $row["cost"];
+    return $row;
+}, $pdo->query(
+    "SELECT h.asset_tag AS tag, h.hardware_name AS item, c.category_name AS category,
+            m.issue_description AS issue, m.maintenance_date AS `date`,
+            m.repair_cost AS cost, m.status
+     FROM maintenance m
+     INNER JOIN hardware h ON h.hardware_id = m.hardware_id
+     INNER JOIN categories c ON c.category_id = h.category_id
+     ORDER BY m.maintenance_date DESC, m.maintenance_id DESC
+     LIMIT 5"
+)->fetchAll(PDO::FETCH_ASSOC));
 
-$recentAssignments = [
-    ["id" => "ASG-006", "tag" => "LAP-0001", "hardware" => "Dell Latitude 5440", "employee" => "Maria Santos", "date" => "Oct 28, 2026", "status" => "Active"],
-    ["id" => "ASG-005", "tag" => "MON-0001", "hardware" => "Dell P2422H Monitor", "employee" => "Angela Reyes", "date" => "Oct 25, 2026", "status" => "Active"],
-    ["id" => "ASG-004", "tag" => "LAP-0004", "hardware" => "Apple MacBook Air M2", "employee" => "Kristine Bautista", "date" => "Oct 23, 2026", "status" => "Active"],
-];
+$recentAssignments = array_map(static function (array $row) use ($niceDate, $code): array {
+    return [
+        "id"       => $code("ASG", $row["assignment_id"]),
+        "tag"      => $row["tag"],
+        "hardware" => $row["hardware"],
+        "employee" => $row["user_name"],
+        "date"     => $niceDate($row["assigned_date"]),
+        "status"   => $row["returned_date"] === null ? "Active" : "Returned",
+    ];
+}, $pdo->query(
+    "SELECT a.assignment_id, h.asset_tag AS tag, h.hardware_name AS hardware,
+            CONCAT(u.first_name, ' ', u.last_name) AS user_name,
+            a.assigned_date, a.returned_date
+     FROM assignments a
+     INNER JOIN hardware h ON h.hardware_id = a.hardware_id
+     INNER JOIN users u ON u.user_id = a.user_id
+     ORDER BY a.assigned_date DESC, a.assignment_id DESC
+     LIMIT 3"
+)->fetchAll(PDO::FETCH_ASSOC));
 
-$assetAge = [
-    ["category" => "Laptops", "label" => "< 1 year", "count" => 8, "color" => "green"],
-    ["category" => "Desktops", "label" => "1-3 years", "count" => 7, "color" => "blue"],
-    ["category" => "Monitors", "label" => "3-5 years", "count" => 4, "color" => "amber"],
-    ["category" => "Printers", "label" => "> 5 years", "count" => 2, "color" => "red"],
-];
+$ageRows = $pdo->query(
+    "SELECT CASE
+                WHEN purchase_date >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) THEN 0
+                WHEN purchase_date >= DATE_SUB(CURDATE(), INTERVAL 3 YEAR) THEN 1
+                WHEN purchase_date >= DATE_SUB(CURDATE(), INTERVAL 5 YEAR) THEN 2
+                ELSE 3
+            END AS bucket, COUNT(*)
+     FROM hardware
+     WHERE purchase_date IS NOT NULL
+     GROUP BY bucket"
+)->fetchAll(PDO::FETCH_KEY_PAIR);
+$assetAge = [];
+foreach ([["Under 1 year", "green"], ["1-3 years", "blue"], ["3-5 years", "amber"], ["Over 5 years", "red"]] as $i => [$label, $color]) {
+    $assetAge[] = ["category" => $label, "label" => "Since purchase date", "count" => (int) ($ageRows[$i] ?? 0), "color" => $color];
+}
 
-$categoryValues = [
-    ["label" => "Laptops", "value" => 280000, "color" => "blue"],
-    ["label" => "Desktops", "value" => 155000, "color" => "green"],
-    ["label" => "Monitors", "value" => 72000, "color" => "amber"],
-    ["label" => "Printers", "value" => 54640, "color" => "teal"],
-    ["label" => "Networking", "value" => 42000, "color" => "purple"],
-    ["label" => "Peripherals", "value" => 18000, "color" => "red"],
-];
+$recentCategories = array_map(static function (array $row) use ($niceDate, $code): array {
+    return ["id" => $code("CAT", $row["category_id"]), "name" => $row["name"],
+            "description" => $row["description"], "date" => $niceDate($row["created_at"])];
+}, $pdo->query(
+    "SELECT category_id, category_name AS name, COALESCE(description, '') AS description, created_at
+     FROM categories ORDER BY category_id DESC LIMIT 3"
+)->fetchAll(PDO::FETCH_ASSOC));
 
-$recentCategories = [
-    ["id" => "CAT-006", "name" => "Peripherals", "description" => "Input and output devices", "date" => "Oct 27, 2026"],
-    ["id" => "CAT-005", "name" => "Networking", "description" => "Network equipment", "date" => "Oct 20, 2026"],
-    ["id" => "CAT-004", "name" => "Printers", "description" => "Printing devices", "date" => "Oct 18, 2026"],
-];
+$recentLocations = array_map(static function (array $row) use ($niceDate, $code): array {
+    return ["id" => $code("LOC", $row["location_id"]), "name" => $row["name"],
+            "address" => $row["room"], "date" => $niceDate($row["created_at"])];
+}, $pdo->query(
+    "SELECT location_id, location_name AS name, COALESCE(room, '') AS room, created_at
+     FROM locations ORDER BY location_id DESC LIMIT 3"
+)->fetchAll(PDO::FETCH_ASSOC));
 
-$recentLocations = [
-    ["id" => "LOC-005", "name" => "Server Room", "address" => "Main Building, 2nd Floor", "date" => "Oct 26, 2026"],
-    ["id" => "LOC-004", "name" => "IT Office", "address" => "Main Building, 1st Floor", "date" => "Oct 21, 2026"],
-    ["id" => "LOC-003", "name" => "Conference Room", "address" => "Main Building, Ground Floor", "date" => "Oct 15, 2026"],
-];
-
-$recentUsers = [
-    ["id" => "USR-006", "name" => "Maria Santos", "role" => "Admin", "date" => "Oct 29, 2026"],
-    ["id" => "USR-005", "name" => "Angela Reyes", "role" => "Staff", "date" => "Oct 24, 2026"],
-    ["id" => "USR-004", "name" => "Mark Villanueva", "role" => "Staff", "date" => "Oct 19, 2026"],
-];
+$recentUsers = array_map(static function (array $row) use ($niceDate, $code): array {
+    return ["id" => $code("USR", $row["user_id"]), "name" => $row["name"],
+            "role" => $row["role_name"], "date" => $niceDate($row["created_at"])];
+}, $pdo->query(
+    "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS name, r.role_name, u.created_at
+     FROM users u
+     INNER JOIN roles r ON r.role_id = u.role_id
+     ORDER BY u.created_at DESC, u.user_id DESC
+     LIMIT 3"
+)->fetchAll(PDO::FETCH_ASSOC));
 
 
 $totalHardware = array_sum($statusCounts);
-$repairSpend   = array_sum(array_column($maintenance, "cost"));
 
 $summaryCards = [
-    ["label" => "Total Hardware",     "value" => $totalHardware,                "note" => count($categories) . " categories", "icon" => "bi-boxes",        "tone" => "blue"],
+    ["label" => "Total Hardware",     "value" => $totalHardware,                "note" => $categoryTotal . " categories", "icon" => "bi-boxes",        "tone" => "blue"],
     ["label" => "Available",          "value" => $statusCounts["available"],    "note" => "Ready to assign",                  "icon" => "bi-check-circle", "tone" => "green"],
-    ["label" => "Assigned",           "value" => $statusCounts["assigned"],     "note" => "In use by employees",              "icon" => "bi-person-check", "tone" => "gray"],
+    ["label" => "Assigned",           "value" => $statusCounts["assigned"],     "note" => "Currently issued to users",              "icon" => "bi-person-check", "tone" => "gray"],
     ["label" => "Under Maintenance",  "value" => $statusCounts["maintenance"],  "note" => "Ongoing repairs",                  "icon" => "bi-wrench",       "tone" => "amber"],
 ];
 
@@ -104,10 +148,10 @@ function peso(float $amount): string { return "₱" . number_format($amount, 2);
 function percent(int $part, int $whole): int { return $whole > 0 ? (int) round($part / $whole * 100) : 0; }
 
 
-$barAxisMax   = (int) (ceil((max(array_column($categories, "count")) + 2) / 2) * 2);
+$barAxisMax   = (int) (ceil((max(array_merge([0], array_column($categories, "count"))) + 2) / 2) * 2);
 $barAxisTicks = range(0, $barAxisMax, 2);
-$assetAgeMax = max(array_column($assetAge, "count"));
-$categoryValueMax = max(array_column($categoryValues, "value"));
+$assetAgeMax = max(array_merge([1], array_column($assetAge, "count")));
+$categoryValueMax = max(array_merge([1], array_column($categoryValues, "value")));
 
 
 $donutOuter = 90;
@@ -160,9 +204,11 @@ foreach ($conditions as $i => $slice) {
                 <p class="inventory-value">Inventory value: <strong><?= peso($inventoryValue) ?></strong></p>
 
                 <div class="toolbar-actions">
+                    <?php if (auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER])): ?>
                     <a href="hardware.php" class="primary-button">
-                        <i class="bi bi-plus-lg"></i> Add Hardware
+                        <i class="bi bi-plus-lg"></i> Add Asset
                     </a>
+                    <?php endif; ?>
                     <a href="assignments.php" class="secondary-button">
                         <i class="bi bi-clipboard-check"></i> New Assignment
                     </a>
@@ -187,7 +233,7 @@ foreach ($conditions as $i => $slice) {
             <div class="dashboard-grid inventory-grid">
                 <section class="panel">
                     <div class="panel-heading">
-                        <h3>Recently Added Hardware</h3>
+                        <h3>Recently Added Assets</h3>
                         <a href="hardware.php" class="text-link">View all</a>
                     </div>
 
@@ -209,7 +255,7 @@ foreach ($conditions as $i => $slice) {
                                         <td class="hardware-name"><?= e($item["name"]) ?></td>
                                         <td><?= e($item["category"]) ?></td>
                                         <td><?= e($item["location"]) ?></td>
-                                        <td><span class="status-badge <?= e(strtolower($item["status"])) ?>"><?= e($item["status"]) ?></span></td>
+                                        <td><span class="status-badge <?= e(["Available" => "available", "Assigned" => "assigned", "Under Maintenance" => "maintenance"][$item["status"]] ?? "status-inactive") ?>"><?= e($item["status"]) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -220,7 +266,7 @@ foreach ($conditions as $i => $slice) {
 
             <div class="dashboard-grid chart-grid">
                 <section class="panel">
-                    <div class="panel-heading"><h3>Inventory Category, Value vs. Count</h3></div>
+                    <div class="panel-heading"><h3>Category Value vs. Count</h3></div>
                     <div class="panel-body">
                         <div class="category-value-chart">
                             <?php foreach ($categories as $index => $row): ?>
@@ -243,7 +289,7 @@ foreach ($conditions as $i => $slice) {
                 </section>
 
                 <section class="panel">
-                    <div class="panel-heading"><h3>Asset Age Distribution, Count by Category</h3></div>
+                    <div class="panel-heading"><h3>Asset Age Distribution</h3></div>
                     <div class="panel-body">
                         <div class="metric-chart">
                             <?php foreach ($assetAge as $row): ?>
@@ -263,7 +309,7 @@ foreach ($conditions as $i => $slice) {
 
                 <section class="panel">
                     <div class="panel-heading">
-                        <h3>Recent Maintenance</h3>
+                        <h3>Recent Service</h3>
                         <a href="maintenance.php" class="text-link">View all</a>
                     </div>
 
@@ -289,7 +335,7 @@ foreach ($conditions as $i => $slice) {
 
                 <section class="panel">
                     <div class="panel-heading">
-                        <h3>Hardware Condition</h3>
+                        <h3>Asset Condition</h3>
                     </div>
 
                     <div class="panel-body">
@@ -348,7 +394,7 @@ foreach ($conditions as $i => $slice) {
                     </div>
                     <div class="table-wrapper">
                         <table class="hardware-table dashboard-data-table">
-                            <thead><tr><th>ID</th><th>Asset ID</th><th>Asset Name</th><th>Employee</th><th>Date</th><th>Status</th></tr></thead>
+                            <thead><tr><th>ID</th><th>Asset ID</th><th>Asset Name</th><th>Assigned To</th><th>Date</th><th>Status</th></tr></thead>
                             <tbody>
                                 <?php foreach ($recentAssignments as $item): ?>
                                     <tr>
@@ -357,7 +403,7 @@ foreach ($conditions as $i => $slice) {
                                         <td class="hardware-name"><?= e($item["hardware"]) ?></td>
                                         <td><?= e($item["employee"]) ?></td>
                                         <td><?= e($item["date"]) ?></td>
-                                        <td><span class="status-badge assigned"><?= e($item["status"]) ?></span></td>
+                                        <td><span class="status-badge <?= $item["status"] === "Active" ? "assigned" : "available" ?>"><?= e($item["status"]) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -389,7 +435,7 @@ foreach ($conditions as $i => $slice) {
                     </div>
                     <div class="table-wrapper">
                         <table class="hardware-table dashboard-data-table">
-                            <thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Date Added</th></tr></thead>
+                            <thead><tr><th>ID</th><th>Name</th><th>Room</th><th>Date Added</th></tr></thead>
                             <tbody>
                                 <?php foreach ($recentLocations as $item): ?>
                                     <tr><td class="asset-tag"><?= e($item["id"]) ?></td><td class="hardware-name"><?= e($item["name"]) ?></td><td><?= e($item["address"] ?? "") ?: "—" ?></td><td><?= e($item["date"]) ?></td></tr>
@@ -401,7 +447,7 @@ foreach ($conditions as $i => $slice) {
 
                 <section class="panel">
                     <div class="panel-heading">
-                        <h3>Recently Added Users</h3>
+                        <h3>Recently Added Accounts</h3>
                         <a href="users.php" class="text-link">View all</a>
                     </div>
                     <div class="table-wrapper">
