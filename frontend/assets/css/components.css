@@ -25,6 +25,7 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    scrollbar-width: none;
     flex-shrink: 0;
     padding: 16px 12px;
     border-right: 1px solid var(--ink-deep);
@@ -33,13 +34,29 @@
     transition: width .24s cubic-bezier(.2, .7, .2, 1);
 }
 
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+
 .sidebar-brand {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 8px;
     min-height: 48px;
     padding: 0 2px 14px;
+    border: 0;
     border-bottom: 1px solid var(--nav-surface-raised);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-brand:focus-visible {
+    outline: 2px solid var(--nav-accent);
+    outline-offset: -2px;
 }
 
 .brand-icon {
@@ -55,18 +72,19 @@
 
 .brand-title {
     min-width: 0;
+    display: grid;
+    gap: 2px;
 }
 
-.brand-title h2 {
-    margin: 0;
+.brand-name {
     color: var(--nav-text);
     font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
     letter-spacing: .1em;
 }
 
-.brand-title span {
-    display: block;
-    margin-top: 2px;
+.brand-subtitle {
     color: var(--nav-muted);
     font: 600 8px/1.3 var(--font-mono);
     letter-spacing: .1em;
@@ -74,21 +92,18 @@
     white-space: nowrap;
 }
 
-.sidebar-toggle {
-    width: 28px;
-    height: 28px;
+.sidebar-brand-toggle {
+    margin-left: auto;
     display: grid;
     place-items: center;
-    margin-left: auto;
-    border: 1px solid var(--nav-muted);
-    background: transparent;
-    color: var(--nav-text);
-    cursor: pointer;
+    color: var(--nav-muted);
+    font-size: 16px;
+    transition: color .2s ease;
 }
 
-.sidebar-toggle:hover {
-    border-color: var(--nav-accent);
-    color: var(--white);
+.sidebar-brand:hover .sidebar-brand-toggle,
+.sidebar-brand:focus-visible .sidebar-brand-toggle {
+    color: var(--nav-accent);
 }
 
 .sidebar-label,
@@ -201,11 +216,8 @@ body.sidebar-collapsed .sidebar-brand {
     padding-inline: 0;
 }
 
-body.sidebar-collapsed .sidebar-toggle {
-    position: absolute;
-    top: 68px;
-    left: 18px;
-    margin: 0;
+body.sidebar-collapsed .sidebar-brand-toggle {
+    display: none;
 }
 
 body.sidebar-collapsed .nav-link {
@@ -299,6 +311,147 @@ body.sidebar-collapsed .nav-link i {
     border-left: 1px solid var(--line);
 }
 
+/* Notification bell */
+.notif {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.notif-toggle {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink-soft);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.notif-toggle:hover,
+.notif-toggle[aria-expanded="true"] {
+    border-color: var(--ink);
+    background: var(--paper-sunk);
+    color: var(--ink);
+}
+
+.notif-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: var(--white);
+    font: 600 10px/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--paper-raised);
+}
+
+.notif-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 70;
+    width: min(340px, calc(100vw - 32px));
+    border: 1px solid var(--line-strong);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-strong);
+}
+
+.notif-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-sunk);
+    font: 600 10px/1.3 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.notif-list {
+    max-height: 320px;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.notif-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.notif-item:last-child {
+    border-bottom: 0;
+}
+
+.notif-tag {
+    grid-column: 1;
+    color: var(--ink);
+    font: 600 12px/1.4 var(--font-mono);
+}
+
+.notif-assignee {
+    grid-column: 1;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notif-days {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding: 3px 7px;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-surface);
+    color: var(--danger);
+    font: 600 9px/1.3 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.notif-empty {
+    margin: 0;
+    padding: 24px 14px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.notif-view-all {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    border-top: 1px solid var(--line);
+    color: var(--oxblood);
+    font: 600 10px/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.notif-view-all:hover {
+    background: var(--paper-sunk);
+    color: var(--oxblood-dark);
+}
+
 .topbar-user-info strong,
 .topbar-user-info span {
     display: block;
@@ -333,13 +486,26 @@ body.sidebar-collapsed .nav-link i {
 .table-toolbar {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     margin-bottom: 20px;
 }
 
 .page-heading,
 .dashboard-toolbar {
     justify-content: space-between;
+}
+
+/* Filter bars sit at the top of their card: give them room and a rule. */
+.inventory-toolbar,
+.table-toolbar {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.filter-select {
+    flex: 0 1 180px;
 }
 
 .inventory-value {
@@ -372,6 +538,7 @@ body.sidebar-collapsed .nav-link i {
     min-height: 40px;
     padding: 10px 16px;
     border: 1px solid var(--oxblood);
+    border-radius: var(--radius);
     font: 600 12px/1 var(--font-mono);
     letter-spacing: .06em;
     text-decoration: none;
@@ -426,18 +593,26 @@ body.sidebar-collapsed .nav-link i {
 }
 
 .close-button {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    padding: 0;
     border: 0;
     background: none;
     color: var(--muted);
-    font-size: 24px;
+    font-size: 22px;
+    line-height: 1;
     cursor: pointer;
+    transition: color .2s ease;
 }
 
-.inventory-toolbar input,
-.inventory-toolbar select,
-.modal-card input,
-.modal-card select,
-.modal-card textarea,
+.close-button:hover,
+.close-button:focus-visible {
+    color: var(--ink);
+}
+
 .category-form-label input,
 .category-form-label textarea,
 .modal-form-grid input,
@@ -446,47 +621,71 @@ body.sidebar-collapsed .nav-link i {
     min-height: 42px;
     padding: 10px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 0;
+    border-radius: var(--radius);
     background: var(--paper-raised);
     color: var(--ink);
     font: 400 14px/1.45 var(--font-sans);
     outline: none;
 }
 
-.inventory-toolbar input {
-    flex: 1;
+/* Toolbar controls: quiet outline, brass focus, custom select chevron. */
+.table-toolbar input,
+.table-toolbar select,
+.inventory-toolbar input,
+.inventory-toolbar select,
+.page-size {
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 13px/1.4 var(--font-sans);
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.table-toolbar select,
+.inventory-toolbar select,
+.filter-select,
+.page-size {
+    padding-right: 34px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f7038' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 11px;
 }
 
 .search-field {
     position: relative;
     flex: 1 1 260px;
+    max-width: none;
 }
 
 .search-field i {
     position: absolute;
     top: 50%;
-    left: 12px;
+    left: 14px;
     color: var(--muted);
     font-size: 14px;
     transform: translateY(-50%);
     pointer-events: none;
+    transition: color .2s ease;
+}
+
+.search-field:focus-within i {
+    color: var(--brass);
 }
 
 .search-field input {
     width: 100%;
-    padding-left: 38px !important;
-}
-
-.modal-card textarea {
-    min-height: 92px;
-    resize: vertical;
+    padding-left: 40px !important;
 }
 
 .inventory-toolbar input:focus,
 .inventory-toolbar select:focus,
-.modal-card input:focus,
-.modal-card select:focus,
-.modal-card textarea:focus,
 .category-form-label input:focus,
 .category-form-label textarea:focus,
 .modal-form-grid input:focus,
@@ -512,7 +711,7 @@ body.sidebar-collapsed .nav-link i {
 .modal-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
 }
 
 .modal-form-grid .category-form-label {
@@ -601,6 +800,7 @@ body.sidebar-collapsed .nav-link i {
 .inventory-card {
     min-width: 0;
     border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
     background: var(--paper-raised);
     box-shadow: var(--shadow);
 }
@@ -642,6 +842,34 @@ body.sidebar-collapsed .nav-link i {
     font: 600 10px/1.3 var(--font-mono);
     letter-spacing: .12em;
     text-transform: uppercase;
+}
+
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.sort-button:hover {
+    color: var(--ink);
+}
+
+.sort-button i {
+    color: var(--line-strong);
+    font-size: 11px;
+}
+
+.sort-button.is-active,
+.sort-button.is-active i {
+    color: var(--oxblood);
 }
 
 .hardware-table td,
@@ -758,7 +986,7 @@ body.sidebar-collapsed .nav-link i {
 dialog.modal {
     margin: auto;
     inset: 0;
-    overflow-y: auto;
+    overflow: visible;
     max-width: none;
     max-height: none;
     padding: 0;
@@ -770,41 +998,39 @@ dialog.modal::backdrop {
     background: rgba(21, 22, 18, .6);
 }
 
-.modal-card {
-    width: 100%;
-    max-width: 680px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 28px;
-    border: 1px solid var(--line-strong);
-    border-top: 4px solid var(--oxblood);
-    background: var(--paper-raised);
-    box-shadow: var(--shadow-strong);
-}
-
 .modal-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 20px;
+    gap: 16px;
+    margin-bottom: 2px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
 }
 
 .modal-header h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
 
 .modal-header p {
-    margin: 5px 0 0;
+    margin: 4px 0 0;
     color: var(--muted);
     font-size: 13px;
 }
 
 .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 22px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
 }
 
 .stat-grid {
@@ -878,8 +1104,8 @@ dialog.modal::backdrop {
     min-height: 40px;
     padding: 9px 11px;
     border: 1px solid var(--line-strong);
-    border-radius: 0;
-    background: var(--paper-raised);
+    border-radius: var(--radius);
+    background-color: var(--paper-raised);
     color: var(--ink);
     font: 400 13px/1.4 var(--font-sans);
     outline: none;
@@ -887,7 +1113,7 @@ dialog.modal::backdrop {
 
 .field textarea,
 .modal textarea {
-    min-height: 92px;
+    min-height: 84px;
     resize: vertical;
 }
 
@@ -931,7 +1157,7 @@ dialog.modal::backdrop {
 .modal-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
 }
 
 .field.full,
@@ -943,6 +1169,27 @@ dialog.modal::backdrop {
     margin-top: 12px;
     color: var(--danger);
     font-size: 12px;
+}
+
+.page-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius);
+    background: var(--warning-surface);
+    color: var(--warning);
+    font-size: 13px;
+}
+
+.page-notice i {
+    font-size: 15px;
+}
+
+.page-notice p {
+    margin: 0;
 }
 
 .dialog-text {
@@ -1153,20 +1400,195 @@ dialog.modal::backdrop {
     color: var(--danger);
 }
 
-dialog.modal > .modal-body {
-    width: min(680px, calc(100% - 32px));
+/* One panel system shared by every modal, including auth dialogs. */
+.modal-body {
+    width: min(680px, calc(100vw - 32px));
     max-width: none;
-    max-height: 90vh;
+    max-height: calc(100vh - 32px);
     overflow-y: auto;
-    padding: 28px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
     border: 1px solid var(--line-strong);
-    border-top: 4px solid var(--oxblood);
-    background: var(--paper-raised);
+    border-radius: var(--radius-lg);
+    background:
+        linear-gradient(var(--oxblood), var(--oxblood)) top left / 100% 4px no-repeat,
+        var(--paper-raised);
     box-shadow: var(--shadow-strong);
 }
 
-dialog.modal.modal-small > .modal-body {
-    max-width: 520px;
+.modal-body::-webkit-scrollbar {
+    display: none;
+}
+
+/* The flex gap owns vertical rhythm; header and actions keep their own
+   margins so the visual totals are 16px below the header and 20px above
+   the actions. */
+.modal-body > :not(.modal-header):not(.modal-actions) {
+    margin-block: 0;
+}
+
+.modal-body .field,
+.modal-body .form-error,
+.modal-body .dialog-text {
+    margin-block: 0;
+}
+
+.modal-body .field {
+    min-width: 0;
+}
+
+.modal-body .field input,
+.modal-body .field select,
+.modal-body .field textarea {
+    width: 100%;
+    min-width: 0;
+}
+
+.modal-small .modal-body {
+    width: min(480px, calc(100vw - 32px));
+}
+
+.modal-medium .modal-body {
+    width: min(520px, calc(100vw - 32px));
+}
+
+/* =========================================================
+   Motion
+   ========================================================= */
+@keyframes hims-page-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hims-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes hims-backdrop-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Quiet hover feedback shared by every page. */
+.summary-card,
+.stat-card,
+.panel,
+.table-card,
+.inventory-card,
+.ledger-panel {
+    transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+.summary-card:hover,
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.primary-button,
+.secondary-button,
+.icon-button,
+.page-button,
+.text-button,
+.text-link,
+.close-button,
+.topbar-mobile-toggle,
+.nav-link {
+    transition:
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.primary-button:active,
+.secondary-button:active,
+.page-button:active {
+    transform: translateY(1px);
+}
+
+.hardware-table tbody tr,
+.table-container tbody tr {
+    transition: background-color .18s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .content-area > * {
+        animation: hims-page-in .45s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .content-area > :nth-child(2) {
+        animation-delay: .05s;
+    }
+
+    .content-area > :nth-child(3) {
+        animation-delay: .1s;
+    }
+
+    .content-area > :nth-child(4) {
+        animation-delay: .15s;
+    }
+
+    dialog.modal[open] > .modal-body {
+        animation: hims-modal-in .28s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    dialog.modal[open]::backdrop {
+        animation: hims-backdrop-in .28s ease both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content-area > *,
+    dialog.modal[open] > .modal-body,
+    dialog.modal[open]::backdrop {
+        animation: none !important;
+    }
+
+    .summary-card,
+    .stat-card,
+    .panel,
+    .table-card,
+    .inventory-card,
+    .ledger-panel,
+    .primary-button,
+    .secondary-button,
+    .icon-button,
+    .page-button,
+    .text-button,
+    .text-link,
+    .close-button,
+    .topbar-mobile-toggle,
+    .nav-link,
+    .hardware-table tbody tr,
+    .table-container tbody tr {
+        transition: none;
+    }
 }
 
 @media (max-width: 1180px) {
@@ -1208,17 +1630,12 @@ dialog.modal.modal-small > .modal-body {
         padding-inline: 4px;
     }
 
-    body.sidebar-collapsed .sidebar-toggle {
-        position: static;
-        margin-left: auto;
-    }
-
     body.sidebar-collapsed .nav-link {
         justify-content: flex-start;
         padding-inline: 8px;
     }
 
-    .sidebar-toggle {
+    .sidebar-brand-toggle {
         display: none;
     }
 
@@ -1260,9 +1677,23 @@ dialog.modal.modal-small > .modal-body {
 
     .page-heading,
     .dashboard-toolbar,
-    .inventory-toolbar {
+    .inventory-toolbar,
+    .table-toolbar {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .table-toolbar .search-field,
+    .inventory-toolbar .search-field,
+    .table-toolbar .filter-select,
+    .inventory-toolbar .filter-select {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .table-toolbar .primary-button,
+    .inventory-toolbar .primary-button {
+        width: 100%;
     }
 
     .summary-grid,
@@ -1274,3 +1705,4 @@ dialog.modal.modal-small > .modal-body {
     }
 
 }
+

@@ -2,18 +2,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.table-toolbar {
-    justify-content: flex-start;
-}
-
-.filter-select {
-    flex: 0 1 198px;
-}
-
-.table-toolbar .primary-button {
-    white-space: nowrap;
-}
-
 .room-cell {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -23,15 +11,5 @@
 @media (max-width: 900px) {
     .stat-grid {
         grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 700px) {
-    .filter-select {
-        flex: 1 1 100%;
-    }
-
-    .table-toolbar .primary-button {
-        width: 100%;
     }
 }

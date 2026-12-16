@@ -3,7 +3,7 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+auth_json_require_permission('location.manage');
 
 try {
     $id = (int) ($_POST['id'] ?? 0);

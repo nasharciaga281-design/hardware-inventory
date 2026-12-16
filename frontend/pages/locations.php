@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
-auth_require_user();
-$canManageLocations = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+auth_require_page('location.view');
+$canManageLocations = auth_has_permission('location.manage');
 
 $pageTitle       = "Location Register";
 $pageDescription = "Track rooms and offices holding assets.";
@@ -92,10 +92,18 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Location</th>
-                                <th>Room</th>
-                                <th>Description</th>
-                                <th>Assets</th>
+                                <th scope="col" data-sort-header="name" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="name">Location <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="room" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="room">Room <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="description" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="description">Description <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="count" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="count">Assets <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>
@@ -108,11 +116,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </main>
 
     
-    <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
+    <dialog class="modal modal-medium" id="formDialog" aria-labelledby="formTitle">
         <form id="locationForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="formTitle">Add Location</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="formTitle">Add location</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
 
             <label class="field">Location Name
@@ -137,11 +145,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </dialog>
 
     
-    <dialog class="modal" id="viewDialog" aria-labelledby="viewTitle">
+    <dialog class="modal modal-small" id="viewDialog" aria-labelledby="viewTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="viewTitle">Location Details</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="viewTitle">Location details</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <dl class="detail-list" id="detailList"></dl>
             <div class="modal-actions">
@@ -156,11 +164,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </dialog>
 
     
-    <dialog class="modal" id="deleteDialog" aria-labelledby="deleteTitle">
+    <dialog class="modal modal-small" id="deleteDialog" aria-labelledby="deleteTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="deleteTitle">Delete location?</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="deleteTitle">Delete location</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <p class="dialog-text" id="deleteText"></p>
             <div class="modal-actions">
@@ -197,6 +205,14 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const find = (name) => items.find((item) => item.name === name);
         const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
+        const SORT_READERS = {
+            name: (item) => item.name,
+            room: (item) => item.room,
+            description: (item) => item.description,
+            count: (item) => item.count,
+        };
+        const sortRows = himsTableSort(document.querySelector(".data-table"), () => render());
+
         const matches = (item) => {
             const query = state.search.trim().toLowerCase();
             const haystack = `${item.name} ${item.room} ${item.description}`.toLowerCase();
@@ -210,8 +226,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const rowHtml = (item) => `
             <tr>
                 <td class="primary-cell">${esc(item.name)}</td>
-                <td class="room-cell">${esc(item.room || "—")}</td>
-                <td>${esc(item.description || "—")}</td>
+                <td class="room-cell">${esc(item.room || "-")}</td>
+                <td>${esc(item.description || "-")}</td>
                 <td class="numeric-cell">${item.count}</td>
                 <td>
                     <div class="row-actions">
@@ -231,7 +247,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         }
 
         function render() {
-            const rows = items.filter(matches);
+            const rows = sortRows(items.filter(matches), SORT_READERS);
 
             body.innerHTML = rows.length
                 ? rows.map(rowHtml).join("")
@@ -264,7 +280,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             state.editingName = name;
             form.reset();
             $("formError").hidden = true;
-            $("formTitle").textContent = name ? "Edit Location" : "Add Location";
+            $("formTitle").textContent = name ? "Edit location" : "Add location";
 
             if (name) {
                 const item = find(name);
@@ -316,8 +332,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
             const fields = [
                 ["Location", item.name],
-                ["Room", item.room || "—"],
-                ["Description", item.description || "—"],
+                ["Room", item.room || "-"],
+                ["Description", item.description || "-"],
                 ["Hardware items", item.count]
             ];
 

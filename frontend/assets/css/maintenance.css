@@ -1,27 +1,5 @@
-.table-toolbar {
-    justify-content: flex-start;
-}
-
-.filter-select {
-    flex: 0 1 198px;
-}
-
-.table-toolbar .primary-button {
-    white-space: nowrap;
-}
-
 .cost-cell {
     font-family: var(--font-mono);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 700px) {
-    .filter-select {
-        flex: 1 1 100%;
-    }
-
-    .table-toolbar .primary-button {
-        width: 100%;
-    }
 }

@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
-auth_require_user();
+auth_require_page('dashboard.view');
+$pageNotice = auth_take_flash();
 
-$pageTitle       = "Register Overview";
+$pageTitle       = "Dashboard";
 $pageDescription = "Inventory position and recent register activity.";
 $pageStyles      = ["dashboard"];
 
@@ -199,12 +200,19 @@ foreach ($conditions as $i => $slice) {
 
         <section class="dashboard-content">
 
+            <?php if ($pageNotice && ($pageNotice['type'] ?? '') === 'no-access'): ?>
+            <div class="page-notice" role="status">
+                <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                <p><?= htmlspecialchars((string) ($pageNotice['message'] ?? 'You do not have access to that page.'), ENT_QUOTES, 'UTF-8') ?></p>
+            </div>
+            <?php endif; ?>
+
             
             <div class="dashboard-toolbar">
                 <p class="inventory-value">Inventory value: <strong><?= peso($inventoryValue) ?></strong></p>
 
                 <div class="toolbar-actions">
-                    <?php if (auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER])): ?>
+                    <?php if (auth_has_permission('hardware.manage')): ?>
                     <a href="hardware.php" class="primary-button">
                         <i class="bi bi-plus-lg"></i> Add Asset
                     </a>

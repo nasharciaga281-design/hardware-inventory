@@ -3,7 +3,8 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+require_once __DIR__ . '/../helpers/hardware_history.php';
+auth_json_require_permission('assignment.manage');
 
 function valid_date(string $value): bool
 {
@@ -52,9 +53,20 @@ try {
         'INSERT INTO assignments (hardware_id, user_id, assigned_date, expected_return) VALUES (?, ?, ?, ?)'
     );
     $stmt->execute([(int) $hardware['hardware_id'], $userId, $assigned, $expected]);
+    $assignmentId = (int) $pdo->lastInsertId();
 
     $pdo->prepare("UPDATE hardware SET status = 'Assigned' WHERE hardware_id = ?")
         ->execute([(int) $hardware['hardware_id']]);
+
+    hardware_history_record($pdo, (int) $hardware['hardware_id'], $tag, 'assigned', [
+        'status' => 'Available',
+    ], [
+        'assignment_id' => $assignmentId,
+        'user_id' => $userId,
+        'assigned_date' => $assigned,
+        'expected_return' => $expected,
+        'status' => 'Assigned',
+    ]);
 
     $pdo->commit();
 

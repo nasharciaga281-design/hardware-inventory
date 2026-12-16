@@ -274,10 +274,93 @@ function auth_require_admin(): void
     auth_require_role(HIMS_ROLE_ADMIN);
 }
 
+// Permission codes held by the signed-in role, read from the database once per
+// request (never stored in the session, so revoked grants apply immediately).
+function auth_current_permissions(): array
+{
+    static $permissionCodes = null;
+
+    if ($permissionCodes !== null) {
+        return $permissionCodes;
+    }
+
+    $permissionCodes = [];
+    $roleId = $_SESSION['role_id'] ?? null;
+    global $pdo;
+
+    if ($roleId === null || !($pdo instanceof PDO)) {
+        return $permissionCodes;
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT p.permission_code
+             FROM role_permissions rp
+             INNER JOIN permissions p ON p.permission_id = rp.permission_id
+             WHERE rp.role_id = ?'
+        );
+        $stmt->execute([(int) $roleId]);
+        $permissionCodes = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $exception) {
+        // A failed lookup denies everything rather than granting access.
+        error_log('HIMS permission lookup failed: ' . $exception->getMessage());
+        $permissionCodes = [];
+    }
+
+    return $permissionCodes;
+}
+
+function auth_has_permission(string $permissionCode): bool
+{
+    return in_array($permissionCode, auth_current_permissions(), true);
+}
+
+function auth_has_any_permission(array $permissionCodes): bool
+{
+    foreach ($permissionCodes as $permissionCode) {
+        if (auth_has_permission($permissionCode)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Page guard: signed-in users without one of the allowed permissions go back
+// to the dashboard with a short notice.
+function auth_require_page(array|string $permissions): void
+{
+    auth_require_user();
+
+    $codes = is_array($permissions) ? $permissions : [$permissions];
+    if (!auth_has_any_permission($codes)) {
+        // Never bounce a user into a dashboard they also cannot open.
+        if (auth_has_permission('dashboard.view')) {
+            auth_flash('no-access', 'You do not have access to that page.');
+            header('Location: dashboard.php');
+        } else {
+            auth_logout_session();
+            header('Location: ../account/login.php');
+        }
+        exit;
+    }
+}
+
 function auth_json_require_role(array|string $allowedRoles): void
 {
     auth_json_require_user();
     if (!auth_has_role($allowedRoles)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Access denied. You do not have permission to perform this action.']);
+        exit;
+    }
+}
+
+function auth_json_require_permission(array|string $permissions): void
+{
+    auth_json_require_user();
+    $codes = is_array($permissions) ? $permissions : [$permissions];
+    if (!auth_has_any_permission($codes)) {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'Access denied. You do not have permission to perform this action.']);
         exit;
@@ -290,6 +373,32 @@ function auth_require_csrf(): void
         http_response_code(403);
         exit('Invalid request. Refresh the page and try again.');
     }
+}
+
+// Read-only JSON endpoints (for example notifications) accept any HTTP method
+// but still require a valid signed-in account. No CSRF token is needed because
+// nothing is written.
+function auth_json_require_login(): void
+{
+    if (empty($_SESSION['user_id'])) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Please sign in again.']);
+        exit;
+    }
+
+    $user = auth_fetch_current_user();
+    if (!$user) {
+        auth_logout_session();
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Please sign in again.']);
+        exit;
+    }
+
+    $_SESSION['first_name'] = $user['first_name'];
+    $_SESSION['last_name'] = $user['last_name'];
+    $_SESSION['email'] = $user['email'];
+    $_SESSION['role_id'] = $user['role_id'] !== null ? (int) $user['role_id'] : null;
+    $_SESSION['role'] = $user['role_name'];
 }
 
 function auth_json_require_user(): void

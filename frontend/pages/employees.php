@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
-auth_require_user();
-$canManageEmployees = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+auth_require_page('employee.view');
+$canManageEmployees = auth_has_permission('employee.manage');
 
 $pageTitle       = "Employee Register";
 $pageDescription = "Maintain staff assigned to hardware assets.";
@@ -16,14 +16,15 @@ $employees = array_map(static function (array $row) use ($toIntOrNull): array {
     return $row;
 }, $pdo->query(
     "SELECT e.employee_id AS id, e.employee_number AS number,
-            e.first_name AS firstName, COALESCE(e.middle_name, '') AS middleName,
-            e.last_name AS lastName, COALESCE(e.work_email, '') AS email,
+            u.first_name AS firstName, COALESCE(u.middle_name, '') AS middleName,
+            u.last_name AS lastName, u.email AS email,
             COALESCE(e.phone, '') AS phone, COALESCE(e.position, '') AS position,
             e.employment_status AS status, e.department_id AS departmentId,
             COALESCE(d.department_name, '') AS department, e.user_id AS userId
      FROM employees e
+     INNER JOIN users u ON u.user_id = e.user_id
      LEFT JOIN departments d ON d.department_id = e.department_id
-     ORDER BY e.last_name, e.first_name"
+     ORDER BY u.last_name, u.first_name"
 )->fetchAll(PDO::FETCH_ASSOC));
 
 $departments = array_map(static function (array $row): array {
@@ -107,11 +108,21 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Employee ID</th>
-                                <th>Name</th>
-                                <th>Department</th>
-                                <th>Position</th>
-                                <th>Status</th>
+                                <th scope="col" data-sort-header="number" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="number">Employee ID <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="name" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="name">Name <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="department" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="department">Department <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="position" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="position">Position <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="status" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="status">Status <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>
@@ -145,28 +156,19 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
         <form id="employeeForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="formTitle">Add Employee</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="formTitle">Add employee</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
 
             <div class="form-grid">
+                <label class="field">User Account
+                    <select name="user_id" id="userSelect" required></select>
+                </label>
                 <label class="field">Employee Number
                     <input name="employee_number" required placeholder="e.g. EMP-0001">
                 </label>
                 <label class="field">Position
                     <input name="position" placeholder="e.g. Accountant">
-                </label>
-                <label class="field">First Name
-                    <input name="first_name" required>
-                </label>
-                <label class="field">Last Name
-                    <input name="last_name" required>
-                </label>
-                <label class="field">Middle Name
-                    <input name="middle_name">
-                </label>
-                <label class="field">Work Email
-                    <input type="email" name="work_email">
                 </label>
                 <label class="field">Phone
                     <input name="phone">
@@ -181,9 +183,6 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 <label class="field">Department
                     <select name="department_id" id="departmentSelect"></select>
                 </label>
-                <label class="field">Linked User Account
-                    <select name="user_id" id="userSelect"></select>
-                </label>
             </div>
 
             <p class="form-error" id="formError" role="alert" hidden></p>
@@ -195,11 +194,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         </form>
     </dialog>
 
-    <dialog class="modal" id="viewDialog" aria-labelledby="viewTitle">
+    <dialog class="modal modal-small" id="viewDialog" aria-labelledby="viewTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="viewTitle">Employee Details</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="viewTitle">Employee details</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <dl class="detail-list" id="detailList"></dl>
             <div class="modal-actions">
@@ -213,11 +212,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         </div>
     </dialog>
 
-    <dialog class="modal" id="deleteDialog" aria-labelledby="deleteTitle">
+    <dialog class="modal modal-small" id="deleteDialog" aria-labelledby="deleteTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="deleteTitle">Delete employee?</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="deleteTitle">Delete employee</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <p class="dialog-text" id="deleteText"></p>
             <div class="modal-actions">
@@ -253,6 +252,15 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const badgeClass = { "Active": "completed", "On Leave": "ongoing" };
         const badge = (item) => `<span class="badge ${badgeClass[item.status] || ""}">${esc(item.status)}</span>`;
 
+        const SORT_READERS = {
+            number: (item) => item.number,
+            name: (item) => fullName(item),
+            department: (item) => item.department,
+            position: (item) => item.position,
+            status: (item) => item.status,
+        };
+        const sortRows = himsTableSort(document.querySelector(".data-table"), () => render());
+
         const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
 
         async function send(url, data) {
@@ -283,8 +291,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             <tr>
                 <td class="asset-tag">${esc(item.number)}</td>
                 <td class="primary-cell">${esc(fullName(item))}</td>
-                <td>${esc(item.department || "—")}</td>
-                <td>${esc(item.position || "—")}</td>
+                <td>${esc(item.department || "-")}</td>
+                <td>${esc(item.position || "-")}</td>
                 <td>${badge(item)}</td>
                 <td>
                     <div class="row-actions">
@@ -296,7 +304,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             </tr>`;
 
         function render() {
-            const rows = items.filter(matches);
+            const rows = sortRows(items.filter(matches), SORT_READERS);
             const pages = Math.max(1, Math.ceil(rows.length / state.perPage));
             state.page = Math.min(state.page, pages);
 
@@ -308,7 +316,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 : `<tr><td colspan="6" class="empty-message">No employees found.</td></tr>`;
 
             $("summary").textContent = rows.length
-                ? `Showing ${start + 1}–${start + visible.length} of ${rows.length}`
+                ? `Showing ${start + 1}-${start + visible.length} of ${rows.length}`
                 : "Showing 0 of 0";
             $("pageLabel").textContent = `${state.page} / ${pages}`;
             $("prevPage").disabled = state.page <= 1;
@@ -350,7 +358,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             state.editingId = id ? Number(id) : null;
             form.reset();
             $("formError").hidden = true;
-            $("formTitle").textContent = id ? "Edit Employee" : "Add Employee";
+            $("formTitle").textContent = id ? "Edit employee" : "Add employee";
             $("formSubmit").textContent = id ? "Save Changes" : "Save Employee";
 
             $("departmentSelect").innerHTML = `<option value="">No department</option>` +
@@ -360,22 +368,18 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             const taken = new Set(items
                 .filter((item) => item.userId !== null && item.id !== state.editingId)
                 .map((item) => item.userId));
-            $("userSelect").innerHTML = `<option value="">No linked account</option>` +
+            $("userSelect").innerHTML = `<option value="">Select a user account</option>` +
                 USERS.filter((u) => !taken.has(u.id))
-                    .map((u) => `<option value="${u.id}">${esc(u.name)} · ${esc(u.email)}</option>`).join("");
+                    .map((u) => `<option value="${u.id}">${esc(u.name)} - ${esc(u.email)}</option>`).join("");
 
             if (id) {
                 const item = byId(id);
+                form.elements.user_id.value = item.userId ?? "";
                 form.elements.employee_number.value = item.number;
-                form.elements.first_name.value = item.firstName;
-                form.elements.middle_name.value = item.middleName;
-                form.elements.last_name.value = item.lastName;
-                form.elements.work_email.value = item.email;
                 form.elements.phone.value = item.phone;
                 form.elements.position.value = item.position;
                 form.elements.employment_status.value = item.status;
                 form.elements.department_id.value = item.departmentId ?? "";
-                form.elements.user_id.value = item.userId ?? "";
             }
 
             dialogs.view.close();
@@ -408,12 +412,12 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             const fields = [
                 ["Employee number", esc(item.number)],
                 ["Name", esc(fullName(item))],
-                ["Department", esc(item.department || "—")],
-                ["Position", esc(item.position || "—")],
-                ["Work email", esc(item.email || "—")],
-                ["Phone", esc(item.phone || "—")],
+                ["Department", esc(item.department || "-")],
+                ["Position", esc(item.position || "-")],
+                ["Work email", esc(item.email || "-")],
+                ["Phone", esc(item.phone || "-")],
                 ["Status", badge(item)],
-                ["User account", esc(account ? `${account.name} (${account.email})` : "—")]
+                ["User account", esc(account ? `${account.name} (${account.email})` : "-")]
             ];
 
             $("detailList").innerHTML = fields

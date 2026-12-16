@@ -3,7 +3,8 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+require_once __DIR__ . '/../helpers/hardware_history.php';
+auth_json_require_permission('assignment.manage');
 
 try {
     $id = (int) ($_POST['id'] ?? 0);
@@ -22,7 +23,13 @@ try {
 
     $pdo->beginTransaction();
 
-    $stmt = $pdo->prepare('SELECT hardware_id, assigned_date, returned_date FROM assignments WHERE assignment_id = ? FOR UPDATE');
+    $stmt = $pdo->prepare(
+        'SELECT a.hardware_id, a.assigned_date, a.returned_date, h.asset_tag
+         FROM assignments a
+         INNER JOIN hardware h ON h.hardware_id = a.hardware_id
+         WHERE a.assignment_id = ?
+         FOR UPDATE'
+    );
     $stmt->execute([$id]);
     $assignment = $stmt->fetch();
     if (!$assignment) {
@@ -40,6 +47,14 @@ try {
     // Back to Available, unless it is currently in repair (maintenance handles that status).
     $pdo->prepare("UPDATE hardware SET status = 'Available' WHERE hardware_id = ? AND status = 'Assigned'")
         ->execute([(int) $assignment['hardware_id']]);
+
+    hardware_history_record($pdo, (int) $assignment['hardware_id'], $assignment['asset_tag'], 'returned', [
+        'assignment_id' => $id,
+        'returned_date' => null,
+    ], [
+        'assignment_id' => $id,
+        'returned_date' => $returned,
+    ]);
 
     $pdo->commit();
 

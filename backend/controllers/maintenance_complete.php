@@ -4,7 +4,8 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
 require_once __DIR__ . '/../helpers/maintenance_sync.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER, HIMS_ROLE_TECHNICIAN]);
+require_once __DIR__ . '/../helpers/hardware_history.php';
+auth_json_require_permission('maintenance.manage');
 
 try {
     $id = (int) ($_POST['id'] ?? 0);
@@ -20,7 +21,13 @@ try {
 
     $pdo->beginTransaction();
 
-    $stmt = $pdo->prepare('SELECT hardware_id, status FROM maintenance WHERE maintenance_id = ? FOR UPDATE');
+    $stmt = $pdo->prepare(
+        'SELECT m.hardware_id, h.asset_tag, m.status, m.repair_cost, m.action_taken
+         FROM maintenance m
+         INNER JOIN hardware h ON h.hardware_id = m.hardware_id
+         WHERE m.maintenance_id = ?
+         FOR UPDATE'
+    );
     $stmt->execute([$id]);
     $record = $stmt->fetch();
     if (!$record) {
@@ -34,6 +41,19 @@ try {
     $stmt->execute([(float) $cost, $action ?: null, $id]);
 
     maintenance_sync_hardware_status($pdo, (int) $record['hardware_id']);
+
+    hardware_history_record($pdo, (int) $record['hardware_id'], $record['asset_tag'], 'maintenance_completed', [
+        'maintenance_id' => $id,
+        'status' => $record['status'],
+        'repair_cost' => $record['repair_cost'],
+        'action_taken' => $record['action_taken'],
+    ], [
+        'maintenance_id' => $id,
+        'status' => 'Completed',
+        'repair_cost' => (float) $cost,
+        'action_taken' => $action ?: null,
+    ]);
+
     $pdo->commit();
 
     echo json_encode(['success' => true, 'message' => 'Maintenance marked as completed!']);

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
 require_once __DIR__ . '/../../backend/services/mailer.php';
-auth_require_admin();
+auth_require_page('user.manage');
 
 $pageTitle = "User Access";
 $pageDescription = "Manage system accounts and staff approvals.";
@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
             $stmt = $pdo->prepare(
                 "UPDATE users
-                 SET approval_status = 'Rejected', account_status = NULL
+                 SET approval_status = 'Rejected', account_status = 'Disabled'
                  WHERE user_id = :user_id
                    AND email_verified_at IS NOT NULL
                    AND approval_status = 'Pending'"
@@ -424,12 +424,24 @@ $users = $usersQuery->fetchAll(PDO::FETCH_ASSOC);
 
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Approval</th>
-                                <th>Account Status</th>
-                                <th>Date Registered</th>
+                                <th scope="col" data-sort-header="name" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="name">Name <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="email" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="email">Email <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="role" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="role">Role <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="approval" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="approval">Approval <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="account" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="account">Account Status <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="registered" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="registered">Date Registered <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>
@@ -594,7 +606,9 @@ $users = $usersQuery->fetchAll(PDO::FETCH_ASSOC);
 
     <dialog class="modal modal-small user-reason-dialog" id="user-reason-dialog" aria-labelledby="user-reason-heading">
         <form method="POST" action="users.php" class="modal-body" id="user-reason-form" data-loading-form>
-            <h2 id="user-reason-heading">Provide a reason</h2>
+            <div class="modal-header">
+                <h2 id="user-reason-heading">Provide a reason</h2>
+            </div>
             <p class="dialog-text" id="user-reason-description"></p>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
             <input type="hidden" name="user_id" id="reason-user-id">
@@ -620,6 +634,21 @@ $users = $usersQuery->fetchAll(PDO::FETCH_ASSOC);
                 const rowText = row.textContent.toLowerCase();
                 row.style.display = rowText.includes(searchValue) ? '' : 'none';
             });
+        });
+
+        // Sort users by clicking a column header.
+        const userBody = document.getElementById('userBody');
+        const USER_SORT_READERS = {
+            name: (row) => row.cells[0].textContent.trim(),
+            email: (row) => row.cells[1].textContent.trim(),
+            role: (row) => row.cells[2].textContent.trim(),
+            approval: (row) => row.cells[3].textContent.trim(),
+            account: (row) => row.cells[4].textContent.trim(),
+            registered: (row) => Date.parse(row.cells[5].textContent.trim()) || 0,
+        };
+        const userSortRows = himsTableSort(document.querySelector('.data-table'), () => {
+            const rows = userSortRows([...userBody.querySelectorAll('.user-row')], USER_SORT_READERS);
+            rows.forEach((row) => userBody.appendChild(row));
         });
 
         const reasonDialog = document.getElementById('user-reason-dialog');

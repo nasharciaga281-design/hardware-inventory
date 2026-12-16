@@ -37,7 +37,7 @@ A single, role-controlled source of truth for an organization's hardware lifecyc
 - **Confirmed capabilities:** hardware inventory with search, filters, and CRUD; category and location CRUD with deletion guards; assignment creation, return, and history; maintenance records with status and cost; account approval, rejection, role assignment, enable/disable, and audit events; dashboard totals derived from database queries.
 - **Confirmed terminology:** asset tag, hardware name, category, location, brand, model, serial number, purchase date and cost, condition (`New`, `Good`, `Fair`, `Poor`), status (`Available`, `Assigned`, `Under Maintenance`), maintenance status (`Ongoing`, `Completed`), expected return, and returned date.
 - **Assignments target approved users**, not employees. Employee-oriented schema remnants are legacy and are not product truth.
-- **Departments and Employees are active organization modules for Admin and Inventory Manager.** Technicians and Staff do not see them; other roles fall back to Dashboard only.
+- **Departments and Employees are active organization modules for Admin only.** Technicians, Inventory Managers, and Staff do not see them; other roles fall back to Dashboard only.
 - Hardware begins `Available`; assignments require `Available` hardware; expected return cannot precede assignment; return flips hardware back to `Available`.
 - Maintenance requires an issue, valid date, and bounded cost; only one ongoing repair is allowed per hardware; repair status is synchronized with hardware status.
 - Unique records include asset tag, category name, location name, department name, employee number, linked user, and user email.

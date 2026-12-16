@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
-auth_require_user();
-$canManageDepartments = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+auth_require_page('department.view');
+$canManageDepartments = auth_has_permission('department.manage');
 
 $pageTitle       = "Department Register";
 $pageDescription = "Group employees by department.";
@@ -62,7 +62,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <span>Largest Department</span>
                         <span class="summary-icon gray"><i class="bi bi-boxes"></i></span>
                     </div>
-                    <h3 id="statLargest">—</h3>
+                    <h3 id="statLargest">-</h3>
                     <p id="statLargestNote">0 employees</p>
                 </article>
             </div>
@@ -86,9 +86,15 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Department</th>
-                                <th>Description</th>
-                                <th>Employees</th>
+                                <th scope="col" data-sort-header="name" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="name">Department <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="description" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="description">Description <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="count" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="count">Employees <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>
@@ -101,11 +107,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </main>
 
     
-    <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
+    <dialog class="modal modal-medium" id="formDialog" aria-labelledby="formTitle">
         <form id="categoryForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="formTitle">Add Department</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="formTitle">Add department</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
 
             <label class="field">Department Name
@@ -126,11 +132,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </dialog>
 
     
-    <dialog class="modal" id="deleteDialog" aria-labelledby="deleteTitle">
+    <dialog class="modal modal-small" id="deleteDialog" aria-labelledby="deleteTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="deleteTitle">Delete department?</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="deleteTitle">Delete department</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <p class="dialog-text" id="deleteText"></p>
             <div class="modal-actions">
@@ -165,16 +171,23 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const find = (name) => items.find((item) => item.name === name);
         const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
+        const SORT_READERS = {
+            name: (item) => item.name,
+            description: (item) => item.description,
+            count: (item) => item.count,
+        };
+        const sortRows = himsTableSort(document.querySelector(".data-table"), () => render());
+
         
         const rowHtml = (item) => `
             <tr>
                 <td class="primary-cell">${esc(item.name)}</td>
-                <td>${esc(item.description || "—")}</td>
+                <td>${esc(item.description || "-")}</td>
                 <td class="numeric-cell">${item.count}</td>
                 <td>
                     <div class="row-actions">
                         ${canManage ? `<button type="button" class="icon-button" data-action="edit" data-name="${esc(item.name)}" aria-label="Edit ${esc(item.name)}"><i class="bi bi-pencil"></i></button>
-                        <button type="button" class="icon-button danger" data-action="delete" data-name="${esc(item.name)}" aria-label="Delete ${esc(item.name)}"><i class="bi bi-trash"></i></button>` : `<span class="text-muted">—</span>`}
+                        <button type="button" class="icon-button danger" data-action="delete" data-name="${esc(item.name)}" aria-label="Delete ${esc(item.name)}"><i class="bi bi-trash"></i></button>` : `<span class="text-muted">-</span>`}
                     </div>
                 </td>
             </tr>`;
@@ -184,14 +197,14 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
             $("statDepartments").textContent = items.length;
             $("statItems").textContent = items.reduce((sum, item) => sum + item.count, 0);
-            $("statLargest").textContent = largest ? largest.name : "—";
+            $("statLargest").textContent = largest ? largest.name : "-";
             $("statLargestNote").textContent = plural(largest ? largest.count : 0, "employee");
         }
 
         function render() {
             const query = state.search.trim().toLowerCase();
-            const rows = items.filter((item) =>
-                !query || `${item.name} ${item.description}`.toLowerCase().includes(query));
+            const rows = sortRows(items.filter((item) =>
+                !query || `${item.name} ${item.description}`.toLowerCase().includes(query)), SORT_READERS);
 
             body.innerHTML = rows.length
                 ? rows.map(rowHtml).join("")
@@ -221,7 +234,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             state.editingName = name;
             form.reset();
             $("formError").hidden = true;
-            $("formTitle").textContent = name ? "Edit Department" : "Add Department";
+            $("formTitle").textContent = name ? "Edit department" : "Add department";
 
             if (name) {
                 const item = find(name);

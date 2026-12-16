@@ -4,3 +4,12 @@ FILE_CONTENT_MAP.md
 # Local database credentials and database backups
 backend/config/local.php
 database/backups/
+
+# Runtime storage (logs and uploads)
+storage/logs/*
+!storage/logs/.htaccess
+storage/uploads/*
+!storage/uploads/.htaccess
+
+.opencode/
+.codex/

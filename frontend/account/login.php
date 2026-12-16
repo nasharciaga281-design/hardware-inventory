@@ -215,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login | HIMS — Hardware Inventory Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/components.css">
     <link rel="stylesheet" href="../assets/css/public-header.css">
@@ -318,17 +318,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </section>
     </main>
 
-    <dialog class="auth-dialog modal" id="forgot-password-dialog" aria-labelledby="forgot-password-heading">
-        <div class="modal-card">
-            <button class="auth-dialog-close" type="button" aria-label="Close dialog" data-dialog-close>
-                <svg class="public-header-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18"></path>
-                </svg>
-            </button>
-
-            <div class="dialog-head">
-                <h2 id="forgot-password-heading">Forgot your password?</h2>
-                <p>Enter your account email to request password reset instructions.</p>
+    <dialog class="auth-dialog modal modal-small" id="forgot-password-dialog" aria-labelledby="forgot-password-heading">
+        <div class="modal-body">
+            <div class="modal-header">
+                <div>
+                    <h2 id="forgot-password-heading">Forgot your password?</h2>
+                    <p>Enter your account email to request password reset instructions.</p>
+                </div>
+                <button class="close-button" type="button" aria-label="Close dialog" data-dialog-close>&times;</button>
             </div>
 
             <form class="auth-form" action="login.php" method="POST" data-forgot-password-form data-loading-form>
@@ -360,17 +357,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </dialog>
 
-    <dialog class="auth-dialog modal" id="reset-password-dialog" aria-labelledby="reset-password-heading">
-        <div class="modal-card">
-            <button class="auth-dialog-close" type="button" aria-label="Close dialog" data-dialog-close>
-                <svg class="public-header-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18"></path>
-                </svg>
-            </button>
-
-            <div class="dialog-head">
-                <h2 id="reset-password-heading">Set a new password</h2>
-                <p>Choose a password between 8 and 72 characters.</p>
+    <dialog class="auth-dialog modal modal-small" id="reset-password-dialog" aria-labelledby="reset-password-heading">
+        <div class="modal-body">
+            <div class="modal-header">
+                <div>
+                    <h2 id="reset-password-heading">Set a new password</h2>
+                    <p>Choose a password between 8 and 72 characters.</p>
+                </div>
+                <button class="close-button" type="button" aria-label="Close dialog" data-dialog-close>&times;</button>
             </div>
 
             <form class="auth-form" action="login.php" method="POST" data-loading-form>

@@ -15,7 +15,9 @@ $pageStyles = $pageStyles ?? [];
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="stylesheet" href="../assets/css/components.css">
 
+<script src="../assets/js/table-sort.js"></script>
 <script src="../assets/js/app.js" defer></script>
+<script src="../assets/js/notifications.js" defer></script>
 
 <?php foreach ($pageStyles as $style): ?>
 <link rel="stylesheet" href="../assets/css/<?= htmlspecialchars($style) ?>.css">

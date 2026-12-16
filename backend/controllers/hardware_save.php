@@ -3,7 +3,8 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+require_once __DIR__ . '/../helpers/hardware_history.php';
+auth_json_require_permission('hardware.manage');
 
 try {
     // Receive form data
@@ -16,8 +17,8 @@ try {
     $model = trim($_POST['model'] ?? '');
     $serial = trim($_POST['serial'] ?? '');
 
-    $purchaseDate = $_POST['purchaseDate'] ?: null;
-    $purchaseCost = $_POST['purchaseCost'] ?: null;
+    $purchaseDate = ($_POST['purchaseDate'] ?? '') ?: null;
+    $purchaseCost = ($_POST['purchaseCost'] ?? '') ?: null;
 
     $condition = $_POST['condition'] ?? 'Good';
     $description = trim($_POST['description'] ?? '');
@@ -45,13 +46,18 @@ try {
         throw new Exception("Invalid category or location.");
     }
 
+    $pdo->beginTransaction();
+
+    // Resolve the brand lookup row (created on first use).
+    $brandId = hardware_brand_id($pdo, $brand);
+
     // Insert hardware record
     $sql = "INSERT INTO hardware (
                 asset_tag,
                 hardware_name,
                 category_id,
                 location_id,
-                brand,
+                brand_id,
                 model,
                 serial_number,
                 purchase_date,
@@ -68,7 +74,7 @@ try {
         $name,
         $categoryId,
         $locationId,
-        $brand ?: null,
+        $brandId,
         $model ?: null,
         $serial ?: null,
         $purchaseDate,
@@ -77,12 +83,29 @@ try {
         $description ?: null
     ]);
 
+    hardware_history_record($pdo, (int) $pdo->lastInsertId(), $tag, 'created', null, [
+        'hardware_name' => $name,
+        'category' => $category,
+        'location' => $location,
+        'brand' => $brand !== '' ? $brand : null,
+        'model' => $model ?: null,
+        'serial_number' => $serial ?: null,
+        'purchase_date' => $purchaseDate,
+        'purchase_cost' => $purchaseCost,
+        'condition_status' => $condition,
+        'status' => 'Available',
+        'description' => $description ?: null,
+    ]);
+
+    $pdo->commit();
+
     echo json_encode([
         "success" => true,
         "message" => "Hardware successfully saved!"
     ]);
 
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     if ($e->getCode() == '23000') {
         http_response_code(409);
         echo json_encode([
@@ -98,6 +121,7 @@ try {
     }
 
 } catch (Exception $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     http_response_code(400);
     echo json_encode([
         "success" => false,

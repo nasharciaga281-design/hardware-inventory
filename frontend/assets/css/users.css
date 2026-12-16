@@ -1,15 +1,3 @@
-.table-toolbar {
-    justify-content: space-between;
-}
-
-.search-field {
-    max-width: 432px;
-}
-
-.table-toolbar .primary-button {
-    white-space: nowrap;
-}
-
 .user-status {
     display: inline-flex;
     align-items: center;
@@ -96,7 +84,7 @@
     min-height: 32px;
     padding: 5px 8px;
     border: 1px solid var(--line-strong);
-    border-radius: 0;
+    border-radius: var(--radius);
     background: var(--paper-raised);
     color: var(--ink);
     font-size: 11px;
@@ -142,7 +130,6 @@
 
 .user-reason-label {
     display: block;
-    margin-top: 16px;
     font-size: 12px;
     font-weight: 600;
 }
@@ -150,7 +137,6 @@
 .user-reason-dialog textarea {
     width: 100%;
     min-height: 120px;
-    margin-top: 7px;
 }
 
 .field-hint {
@@ -166,17 +152,6 @@
 @media (max-width: 900px) {
     .stat-grid {
         grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 700px) {
-    .search-field {
-        max-width: none;
-        flex-basis: 100%;
-    }
-
-    .table-toolbar .primary-button {
-        width: 100%;
     }
 }
 

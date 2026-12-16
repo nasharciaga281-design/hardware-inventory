@@ -98,7 +98,7 @@ if (isset($_GET['verify'])) {
                         "INSERT INTO users (
                             first_name, middle_name, last_name, email, password_hash, role_id,
                             approval_status, account_status, email_verified_at
-                         ) VALUES (?, ?, ?, ?, ?, NULL, 'Pending', NULL, UTC_TIMESTAMP())"
+                         ) VALUES (?, ?, ?, ?, ?, (SELECT role_id FROM roles WHERE role_name = 'Staff' LIMIT 1), 'Pending', 'Disabled', UTC_TIMESTAMP())"
                     )->execute([
                         $pending['first_name'],
                         $pending['middle_name'],
@@ -370,7 +370,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Register | HIMS — Hardware Inventory Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/components.css">
     <link rel="stylesheet" href="../assets/css/public-header.css">
@@ -479,15 +479,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </section>
     </main>
 
-    <dialog class="auth-dialog modal auth-status-dialog" id="register-success-dialog" aria-labelledby="register-success-heading">
-        <div class="modal-card">
-            <button class="auth-dialog-close" type="button" aria-label="Close dialog" data-dialog-close>
-                <svg class="public-header-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18"></path>
-                </svg>
-            </button>
-
-            <div class="dialog-head verification-dialog-head">
+    <dialog class="auth-dialog modal modal-small auth-status-dialog" id="register-success-dialog" aria-labelledby="register-success-heading">
+        <div class="modal-body">
+            <div class="modal-header verification-dialog-head">
+                <div>
                 <?php if ($verificationSuccess): ?>
                     <div class="verification-success-mark is-verified" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false">
@@ -509,6 +504,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p class="verification-email"><?= htmlspecialchars($resendEmail, ENT_QUOTES, 'UTF-8') ?></p>
                     <?php endif; ?>
                 <?php endif; ?>
+                </div>
+                <button class="close-button" type="button" aria-label="Close dialog" data-dialog-close>&times;</button>
             </div>
 
             <?php if (!$verificationSuccess): ?>
@@ -534,7 +531,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </form>
             <?php endif; ?>
 
-            <div class="dialog-actions">
+            <div class="modal-actions">
                 <a class="landing-button landing-button-secondary" href="login.php">Back to login</a>
             </div>
         </div>

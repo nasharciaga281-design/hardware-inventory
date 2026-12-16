@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
-auth_require_user();
-$canManageMaintenance = auth_has_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER, HIMS_ROLE_TECHNICIAN]);
+auth_require_page('maintenance.view');
+$canManageMaintenance = auth_has_permission('maintenance.manage');
 
 $pageTitle       = "Maintenance Log";
 $pageDescription = "Record repairs, service, and costs.";
@@ -73,7 +73,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <span>Total Repair Costs</span>
                         <span class="stat-icon gray"><i class="bi bi-cash-coin"></i></span>
                     </div>
-                    <h3 id="statCost">₱0.00</h3>
+                    <h3 id="statCost">&#8369;0.00</h3>
                 </article>
             </div>
 
@@ -102,12 +102,24 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Asset Tag</th>
-                                <th>Hardware</th>
-                                <th>Issue Description</th>
-                                <th>Date</th>
-                                <th>Repair Cost</th>
-                                <th>Status</th>
+                                <th scope="col" data-sort-header="tag" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="tag">Asset Tag <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="hardware" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="hardware">Hardware <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="issue" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="issue">Issue Description <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="date" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="date">Date <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="cost" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="cost">Repair Cost <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="status" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="status">Status <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
                                 <th class="align-right">Actions</th>
                             </tr>
                         </thead>
@@ -142,8 +154,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
         <form id="recordForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="formTitle">Add Maintenance Record</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="formTitle">Add maintenance record</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
 
             <div class="form-grid">
@@ -153,7 +165,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 <label class="field">Maintenance Date
                     <input type="date" name="date" required>
                 </label>
-                <label class="field">Repair Cost (₱)
+                <label class="field">Repair Cost (&#8369;)
                     <input type="number" name="cost" min="0" step="0.01" value="0" required>
                 </label>
                 <label class="field full">Status
@@ -180,11 +192,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </dialog>
 
     
-    <dialog class="modal" id="viewDialog" aria-labelledby="viewTitle">
+    <dialog class="modal modal-small" id="viewDialog" aria-labelledby="viewTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="viewTitle">Maintenance Details</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="viewTitle">Maintenance details</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <dl class="detail-list" id="detailList"></dl>
             <div class="modal-actions">
@@ -199,11 +211,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </dialog>
 
     
-    <dialog class="modal" id="historyDialog" aria-labelledby="historyTitle">
+    <dialog class="modal modal-small" id="historyDialog" aria-labelledby="historyTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="historyTitle">Maintenance History</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="historyTitle">Maintenance history</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <ol class="history-list" id="historyList"></ol>
             <div class="modal-actions">
@@ -213,15 +225,15 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     </dialog>
 
     
-    <dialog class="modal" id="completeDialog" aria-labelledby="completeTitle">
+    <dialog class="modal modal-small" id="completeDialog" aria-labelledby="completeTitle">
         <form id="completeForm" class="modal-body">
             <div class="modal-header">
-                <h2 id="completeTitle">Mark complete</h2>
-                <button type="button" class="close-button" data-close aria-label="Close">×</button>
+                <h2 id="completeTitle">Complete maintenance</h2>
+                <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <p class="dialog-text" id="completeText"></p>
             <div class="form-grid">
-                <label class="field full">Final Repair Cost (₱)
+                <label class="field full">Final Repair Cost (&#8369;)
                     <input type="number" name="cost" min="0" step="0.01" required>
                 </label>
                 <label class="field full">Action Taken
@@ -291,6 +303,16 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 && (!state.status || item.status === state.status);
         };
 
+        const SORT_READERS = {
+            tag: (item) => item.tag,
+            hardware: (item) => CATALOG[item.tag] || "",
+            issue: (item) => item.issue,
+            date: (item) => item.date,
+            cost: (item) => item.cost,
+            status: (item) => item.status,
+        };
+        const sortRows = himsTableSort(document.querySelector(".data-table"), () => render());
+
         
         const actionButton = (action, id, icon, label) =>
             `<button type="button" class="icon-button" data-action="${action}" data-id="${id}" aria-label="${label}"><i class="bi ${icon}"></i></button>`;
@@ -323,7 +345,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         }
 
         function render() {
-            const rows = items.filter(matches);
+            const rows = sortRows(items.filter(matches), SORT_READERS);
             const pages = Math.max(1, Math.ceil(rows.length / state.perPage));
             state.page = Math.min(state.page, pages);
 
@@ -335,7 +357,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 : `<tr><td colspan="7" class="empty-message">No maintenance records found.</td></tr>`;
 
             $("summary").textContent = rows.length
-                ? `Showing ${start + 1}–${start + visible.length} of ${rows.length}`
+                ? `Showing ${start + 1}-${start + visible.length} of ${rows.length}`
                 : "Showing 0 of 0";
             $("pageLabel").textContent = `${state.page} / ${pages}`;
             $("prevPage").disabled = state.page <= 1;
@@ -380,13 +402,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             const select = $("hardwareSelect");
             form.reset();
             $("formError").hidden = true;
-            $("formTitle").textContent = id ? "Edit Maintenance Record" : "Add Maintenance Record";
+            $("formTitle").textContent = id ? "Edit maintenance record" : "Add maintenance record";
             $("formSubmit").textContent = id ? "Save Changes" : "Save Record";
 
             if (id) {
 
                 const item = byId(id);
-                select.innerHTML = `<option value="${esc(item.tag)}">${esc(item.tag)} · ${esc(CATALOG[item.tag])}</option>`;
+                select.innerHTML = `<option value="${esc(item.tag)}">${esc(item.tag)} - ${esc(CATALOG[item.tag])}</option>`;
                 select.disabled = true;
                 form.elements.date.value = item.date;
                 form.elements.cost.value = item.cost;
@@ -399,7 +421,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 select.innerHTML = `<option value="">Select hardware</option>` +
                     Object.entries(CATALOG)
                         .filter(([tag]) => !busy.has(tag))
-                        .map(([tag, name]) => `<option value="${esc(tag)}">${esc(tag)} · ${esc(name)}</option>`)
+                        .map(([tag, name]) => `<option value="${esc(tag)}">${esc(tag)} - ${esc(name)}</option>`)
                         .join("");
                 select.disabled = false;
                 form.elements.date.value = today();
@@ -439,7 +461,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 ["Repair cost", peso(item.cost)],
                 ["Issue", esc(item.issue)],
                 ["Status", badge(item)],
-                ["Action taken", esc(item.action || "—")]
+                ["Action taken", esc(item.action || "-")]
             ];
 
             $("detailList").innerHTML = fields
@@ -458,12 +480,12 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 .filter((item) => item.tag === tag)
                 .sort((a, b) => b.date.localeCompare(a.date));
 
-            $("historyTitle").textContent = `${tag} · ${CATALOG[tag]}`;
+            $("historyTitle").textContent = `${tag} - ${CATALOG[tag]}`;
             $("historyList").innerHTML = records.map((item) => `
                 <li>
                     <div>
                         <strong>${esc(item.issue)}</strong>
-                        <span class="period">${formatDate(item.date)} · ${peso(item.cost)}</span>
+                        <span class="period">${formatDate(item.date)} - ${peso(item.cost)}</span>
                     </div>
                     ${badge(item)}
                 </li>`).join("");
@@ -476,7 +498,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             const item = byId(id);
             state.targetId = item.id;
 
-            $("completeText").textContent = `${CATALOG[item.tag]} (${item.tag}) — ${item.issue}.`;
+            $("completeText").textContent = `${CATALOG[item.tag]} (${item.tag}) - ${item.issue}.`;
             $("completeForm").elements.cost.value = item.cost;
             $("completeForm").elements.action.value = item.action;
 

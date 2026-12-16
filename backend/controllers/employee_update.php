@@ -3,15 +3,11 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER]);
+auth_json_require_permission('employee.manage');
 
 try {
     $id = (int) ($_POST['id'] ?? 0);
     $number = trim($_POST['employee_number'] ?? '');
-    $first = trim($_POST['first_name'] ?? '');
-    $middle = trim($_POST['middle_name'] ?? '');
-    $last = trim($_POST['last_name'] ?? '');
-    $email = trim($_POST['work_email'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
     $position = trim($_POST['position'] ?? '');
     $status = trim($_POST['employment_status'] ?? 'Active');
@@ -21,11 +17,8 @@ try {
     if ($id <= 0) {
         throw new Exception('Employee ID is required.');
     }
-    if ($number === '' || $first === '' || $last === '') {
-        throw new Exception('Employee number, first name, and last name are required.');
-    }
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        throw new Exception('Please enter a valid work email.');
+    if ($number === '' || $userId === null) {
+        throw new Exception('Employee number and user account are required.');
     }
     if (!in_array($status, ['Active', 'Inactive', 'On Leave'], true)) {
         throw new Exception('Invalid employment status.');
@@ -37,15 +30,20 @@ try {
         throw new Exception('Employee not found.');
     }
 
+    $stmt = $pdo->prepare('SELECT 1 FROM users WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    if (!$stmt->fetchColumn()) {
+        throw new Exception('Selected user account does not exist.');
+    }
+
     $stmt = $pdo->prepare(
         'UPDATE employees SET
-            employee_number = ?, first_name = ?, middle_name = ?, last_name = ?, work_email = ?,
-            phone = ?, position = ?, employment_status = ?, department_id = ?, user_id = ?
+            employee_number = ?, phone = ?, position = ?, employment_status = ?,
+            department_id = ?, user_id = ?
          WHERE employee_id = ?'
     );
     $stmt->execute([
-        $number, $first, $middle ?: null, $last, $email ?: null,
-        $phone ?: null, $position ?: null, $status, $departmentId, $userId, $id
+        $number, $phone ?: null, $position ?: null, $status, $departmentId, $userId, $id
     ]);
 
     echo json_encode(['success' => true, 'message' => 'Employee successfully updated!']);

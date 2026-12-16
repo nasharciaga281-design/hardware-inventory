@@ -4,7 +4,8 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/../middleware/auth.php';
 require_once __DIR__ . '/../helpers/maintenance_sync.php';
-auth_json_require_role([HIMS_ROLE_ADMIN, HIMS_ROLE_INVENTORY_MANAGER, HIMS_ROLE_TECHNICIAN]);
+require_once __DIR__ . '/../helpers/hardware_history.php';
+auth_json_require_permission('maintenance.manage');
 
 try {
     $tag = trim($_POST['tag'] ?? '');
@@ -36,8 +37,19 @@ try {
          VALUES (?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([$hardwareId, $issue, $action ?: null, $date, $cost, $status]);
+    $maintenanceId = (int) $pdo->lastInsertId();
 
     maintenance_sync_hardware_status($pdo, $hardwareId);
+
+    hardware_history_record($pdo, $hardwareId, $tag, 'maintenance_created', null, [
+        'maintenance_id' => $maintenanceId,
+        'maintenance_date' => $date,
+        'repair_cost' => $cost,
+        'status' => $status,
+        'issue_description' => $issue,
+        'action_taken' => $action ?: null,
+    ]);
+
     $pdo->commit();
 
     echo json_encode(['success' => true, 'message' => 'Maintenance record successfully saved!']);

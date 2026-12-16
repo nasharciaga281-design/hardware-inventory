@@ -5,6 +5,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $menuGroups = [
     "OVERVIEW" => [
         ["dashboard.php", "bi-grid-1x2", "Dashboard"],
+        ["reports.php", "bi-bar-chart-line", "Reports"],
     ],
     "INVENTORY" => [
         ["hardware.php", "bi-boxes", "Hardware"],
@@ -21,50 +22,43 @@ $menuGroups = [
     ],
     "ADMINISTRATION" => [
         ["users.php", "bi-people", "Users"],
+        ["roles.php", "bi-shield-lock", "Roles & Permissions"],
     ],
 ];
 
-$allowedPagesByRole = [
-    HIMS_ROLE_ADMIN => [
-        "dashboard.php", "hardware.php", "categories.php", "locations.php",
-        "assignments.php", "maintenance.php", "employees.php", "departments.php", "users.php",
-    ],
-    HIMS_ROLE_INVENTORY_MANAGER => [
-        "dashboard.php", "hardware.php", "categories.php", "locations.php",
-        "assignments.php", "maintenance.php", "employees.php", "departments.php",
-    ],
-    HIMS_ROLE_TECHNICIAN => ["dashboard.php", "hardware.php", "maintenance.php"],
-    HIMS_ROLE_STAFF => ["dashboard.php", "hardware.php", "assignments.php"],
+$pagePermissions = [
+    "dashboard.php"  => "dashboard.view",
+    "reports.php"    => "report.view",
+    "hardware.php"   => "hardware.view",
+    "categories.php" => "category.view",
+    "locations.php"  => "location.view",
+    "assignments.php" => "assignment.view",
+    "maintenance.php" => "maintenance.view",
+    "employees.php"  => "employee.view",
+    "departments.php" => "department.view",
+    "users.php"      => "user.manage",
+    "roles.php"      => "role.view",
 ];
-
-$currentRole = null;
-foreach ($allowedPagesByRole as $role => $pages) {
-    if (auth_has_role($role)) {
-        $currentRole = $role;
-        break;
-    }
-}
-$allowedPages = $currentRole !== null ? $allowedPagesByRole[$currentRole] : ["dashboard.php"];
 
 foreach ($menuGroups as $group => $items) {
     $menuGroups[$group] = array_values(array_filter(
         $items,
-        static fn($item) => in_array($item[0], $allowedPages, true)
+        static fn($item) => isset($pagePermissions[$item[0]]) && auth_has_permission($pagePermissions[$item[0]])
     ));
 }
 $menuGroups = array_filter($menuGroups, static fn($items) => $items !== []);
 ?>
 <aside class="sidebar" id="app-sidebar">
-    <div class="sidebar-brand">
-        <div class="brand-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></div>
-        <div class="brand-title">
-            <h2>HIMS</h2>
-            <span>Asset Register</span>
-        </div>
-        <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="Collapse navigation">
-            <i class="bi bi-chevron-left" aria-hidden="true"></i>
-        </button>
-    </div>
+    <button class="sidebar-brand" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="Collapse navigation">
+        <span class="brand-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></span>
+        <span class="brand-title">
+            <span class="brand-name">HIMS</span>
+            <span class="brand-subtitle">Asset Register</span>
+        </span>
+        <span class="sidebar-brand-toggle" aria-hidden="true">
+            <i class="bi bi-list"></i>
+        </span>
+    </button>
 
     <nav class="sidebar-nav" aria-label="Primary navigation">
         <?php foreach ($menuGroups as $group => $items): ?>
