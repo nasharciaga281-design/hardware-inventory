@@ -135,7 +135,10 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <dialog class="modal modal-small" id="deleteDialog" aria-labelledby="deleteTitle">
         <div class="modal-body">
             <div class="modal-header">
-                <h2 id="deleteTitle">Delete category</h2>
+                <div class="confirm-heading">
+                    <span class="confirm-icon danger" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+                    <h2 id="deleteTitle">Delete category</h2>
+                </div>
                 <button type="button" class="close-button" data-close aria-label="Close">&times;</button>
             </div>
             <p class="dialog-text" id="deleteText"></p>

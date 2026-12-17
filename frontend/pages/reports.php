@@ -82,6 +82,19 @@ SQL,
         'headers' => ['Month', 'Repairs', 'Total cost'],
         'money' => ['total_cost'],
     ],
+    'repairs_by_technician' => [
+        'title' => 'Repairs by technician',
+        'sql' => <<<'SQL'
+SELECT CONCAT(u.first_name, ' ', u.last_name) AS technician, COUNT(*) AS repairs, SUM(m.repair_cost) AS total_cost
+FROM maintenance m
+INNER JOIN users u ON u.user_id = m.technician_id
+GROUP BY u.user_id, u.first_name, u.last_name
+ORDER BY repairs DESC, total_cost DESC, technician
+SQL,
+        'columns' => ['technician', 'repairs', 'total_cost'],
+        'headers' => ['Technician', 'Repairs', 'Total cost'],
+        'money' => ['total_cost'],
+    ],
     'most_repaired' => [
         'title' => 'Most-repaired devices',
         'sql' => <<<'SQL'

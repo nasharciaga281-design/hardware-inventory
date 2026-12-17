@@ -22,6 +22,8 @@ try {
         throw new Exception('Hardware not found.');
     }
 
+    [$technicianId, $technicianName] = maintenance_resolve_technician($pdo);
+
     $pdo->beginTransaction();
 
     if ($status === 'Ongoing') {
@@ -33,16 +35,18 @@ try {
     }
 
     $stmt = $pdo->prepare(
-        'INSERT INTO maintenance (hardware_id, issue_description, action_taken, maintenance_date, repair_cost, status)
-         VALUES (?, ?, ?, ?, ?, ?)'
+        'INSERT INTO maintenance (hardware_id, technician_id, issue_description, action_taken, maintenance_date, repair_cost, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$hardwareId, $issue, $action ?: null, $date, $cost, $status]);
+    $stmt->execute([$hardwareId, $technicianId, $issue, $action ?: null, $date, $cost, $status]);
     $maintenanceId = (int) $pdo->lastInsertId();
 
     maintenance_sync_hardware_status($pdo, $hardwareId);
 
     hardware_history_record($pdo, $hardwareId, $tag, 'maintenance_created', null, [
         'maintenance_id' => $maintenanceId,
+        'technician_id' => $technicianId,
+        'technician_name' => $technicianName,
         'maintenance_date' => $date,
         'repair_cost' => $cost,
         'status' => $status,

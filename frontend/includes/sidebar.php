@@ -50,10 +50,10 @@ $menuGroups = array_filter($menuGroups, static fn($items) => $items !== []);
 ?>
 <aside class="sidebar" id="app-sidebar">
     <button class="sidebar-brand" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="Collapse navigation">
-        <span class="brand-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></span>
+        <span class="landing-brand-mark" aria-hidden="true">H</span>
         <span class="brand-title">
             <span class="brand-name">HIMS</span>
-            <span class="brand-subtitle">Asset Register</span>
+            <span class="brand-subtitle">Hardware Inventory</span>
         </span>
         <span class="sidebar-brand-toggle" aria-hidden="true">
             <i class="bi bi-list"></i>
@@ -78,7 +78,10 @@ $menuGroups = array_filter($menuGroups, static fn($items) => $items !== []);
 
     <div class="sidebar-bottom">
         <p class="sidebar-bottom-note sidebar-label">Accession register · <?= date('Y') ?></p>
-        <form method="POST" action="../account/logout.php">
+        <form method="POST" action="../account/logout.php"
+              data-confirm="Log out?"
+              data-confirm-message="You will be signed out and returned to the sign-in page."
+              data-confirm-label="Log out">
             <?= auth_csrf_field() ?>
             <button type="submit" class="nav-link" title="Logout">
                 <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Logout</span>

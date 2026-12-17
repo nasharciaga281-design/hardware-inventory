@@ -5,8 +5,8 @@
 -- This file contains data only; it never drops or recreates the lockout
 -- triggers, so it is safe to run against a database that already has them.
 --
--- Expected result: 18 permissions, 37 role grants
--- (Admin 18, Inventory Manager 12, Technician 4, Staff 3).
+-- Expected result: 18 permissions, 38 role grants
+-- (Admin 18, Inventory Manager 12, Technician 5, Staff 3).
 
 USE `hardware_inventory`;
 SET NAMES utf8mb4;
@@ -48,7 +48,7 @@ WHERE r.role_name = 'Admin'
         'location.view', 'location.manage',
         'report.view'))
    OR (r.role_name = 'Technician' AND p.permission_code IN (
-        'dashboard.view', 'hardware.view',
+        'dashboard.view', 'hardware.view', 'assignment.view',
         'maintenance.view', 'maintenance.manage'))
    OR (r.role_name = 'Staff' AND p.permission_code IN (
         'dashboard.view', 'hardware.view', 'assignment.view'));

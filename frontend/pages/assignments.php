@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../backend/middleware/auth.php';
 auth_require_page('assignment.view');
 $canManageAssignments = auth_has_permission('assignment.manage');
+$showMyAssignments = auth_has_role(HIMS_ASSIGNABLE_ROLES);
+$currentUserId = (int) ($_SESSION['user_id'] ?? 0);
 
 $pageTitle       = "Assignment Register";
 $pageDescription = "Track issued assets, custodians, and return dates.";
@@ -28,8 +30,18 @@ $availableLocations = array_values(array_unique(array_column($availableHardware,
 $users = array_map(static function (array $row): array {
     $row['id'] = (int) $row['id'];
     return $row;
-}, $pdo->query("SELECT user_id AS id, CONCAT(first_name, ' ', last_name) AS name, email FROM users WHERE approval_status = 'Approved' AND account_status = 'Enabled' ORDER BY first_name, last_name")
-    ->fetchAll(PDO::FETCH_ASSOC));
+}, $pdo->query(
+    "SELECT u.user_id AS id, CONCAT(u.first_name, ' ', u.last_name) AS name, u.email, r.role_name
+     FROM users u
+     INNER JOIN roles r ON r.role_id = u.role_id
+     WHERE u.approval_status = 'Approved' AND u.account_status = 'Enabled'
+     ORDER BY FIELD(r.role_name, 'Inventory Manager', 'Technician', 'Staff'), u.first_name, u.last_name"
+)->fetchAll(PDO::FETCH_ASSOC));
+
+$users = array_values(array_filter(
+    $users,
+    static fn(array $user): bool => in_array($user['role_name'], HIMS_ASSIGNABLE_ROLES, true)
+));
 
 $assignments = array_map(static function (array $row): array {
     $row['id'] = (int) $row['id'];
@@ -115,6 +127,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <option value="overdue">Overdue only</option>
                         <option value="returned">Returned</option>
                     </select>
+
+                    <?php if ($showMyAssignments): ?>
+                    <label class="filter-check">
+                        <input type="checkbox" data-filter="mine" id="myAssignmentsFilter">
+                        <span>My assignments</span>
+                    </label>
+                    <?php endif; ?>
 
                     <?php if ($canManageAssignments): ?>
                     <button type="button" class="primary-button" id="addButton">
@@ -206,7 +225,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <select name="user_id" id="employeeSelect" required>
                         <option value="">Select user</option>
                         <?php foreach ($users as $user): ?>
-                            <option value="<?= (int) $user["id"] ?>"><?= e($user["name"]) ?> &middot; <?= e($user["email"]) ?></option>
+                            <option value="<?= (int) $user["id"] ?>"><?= e($user["name"]) ?> &middot; <?= e($user["role_name"]) ?> &middot; <?= e($user["email"]) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -224,7 +243,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <select name="user_id" id="bulkAssignee" required disabled>
                             <option value="">Select user</option>
                             <?php foreach ($users as $user): ?>
-                                <option value="<?= (int) $user['id'] ?>"><?= e($user['name']) ?> &middot; <?= e($user['email']) ?></option>
+                                <option value="<?= (int) $user['id'] ?>"><?= e($user['name']) ?> &middot; <?= e($user['role_name']) ?> &middot; <?= e($user['email']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </label>
@@ -243,6 +262,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         </div>
                         <div class="bulk-picker-meta">
                             <span class="bulk-picker-count" id="bulkAssignCount">0 selected</span>
+                            <button type="button" class="text-button" id="bulkAssignSelectAll" disabled>Select all shown</button>
                             <button type="button" class="text-button" id="bulkAssignClear" disabled>Clear</button>
                         </div>
                     </div>
@@ -273,7 +293,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                             <thead>
                                 <tr>
                                     <th scope="col" class="bulk-select-col">
-                                        <input type="checkbox" id="bulkAssignAll" aria-label="Select all shown" disabled>
+                                        <span class="visually-hidden">Select</span>
                                     </th>
                                     <th scope="col">Asset tag</th>
                                     <th scope="col">Hardware</th>
@@ -415,6 +435,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     (() => {
         
         const canManage = <?= json_encode($canManageAssignments) ?>;
+        const currentUserId = <?= (int) $currentUserId ?>;
         const items = <?= json_encode($assignments, $jsonFlags) ?>;
         const CATALOG = <?= json_encode($catalog, $jsonFlags | JSON_FORCE_OBJECT) ?>;
         const BULK_HARDWARE = <?= json_encode($availableHardware, $jsonFlags) ?>;
@@ -437,7 +458,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         }
 
         const state = {
-            search: "", status: "", page: 1, perPage: 10, targetId: null, assignMode: "single",
+            search: "", status: "", mine: false, page: 1, perPage: 10, targetId: null, assignMode: "single",
             bulkAssign: new Set(), bulkReturn: new Set(), bulkAssignPayload: null, bulkReturnPayload: null
         };
 
@@ -487,7 +508,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             const haystack = [item.tag, item.hardware, item.user, item.email].join(" ").toLowerCase();
 
             return (!query || haystack.includes(query))
-                && (!state.status || statusOf(item) === state.status);
+                && (!state.status || statusOf(item) === state.status)
+                && (!state.mine || item.user_id === currentUserId);
         };
 
         
@@ -546,7 +568,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         $("toolbar").addEventListener("input", (event) => {
             const key = event.target.dataset.filter;
             if (!key) return;
-            state[key] = event.target.value;
+            state[key] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
             state.page = 1;
             render();
         });
@@ -787,10 +809,10 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             }).join("") : `<tr><td colspan="5" class="bulk-picker-empty">No available hardware matches these filters.</td></tr>`;
 
             const shownSelected = visible.filter((item) => state.bulkAssign.has(item.id)).length;
-            const all = $("bulkAssignAll");
-            all.checked = visible.length > 0 && shownSelected === visible.length;
-            all.indeterminate = shownSelected > 0 && shownSelected < visible.length;
-            all.disabled = visible.length === 0;
+            const allShownSelected = visible.length > 0 && shownSelected === visible.length;
+            const selectAll = $("bulkAssignSelectAll");
+            selectAll.textContent = allShownSelected ? "Deselect all shown" : "Select all shown";
+            selectAll.disabled = visible.length === 0;
             $("bulkAssignCount").textContent = `${state.bulkAssign.size} selected · ${visible.length} shown`;
             $("bulkAssignClear").disabled = state.bulkAssign.size === 0;
         }
@@ -835,14 +857,22 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 limitSelection(state.bulkAssign, event.target, "bulkAssignError", 100);
                 renderBulkAssign();
             });
-            $("bulkAssignAll").addEventListener("change", (event) => {
+            $("bulkAssignSelectAll").addEventListener("click", () => {
                 const visible = assignVisible();
-                if (event.target.checked && state.bulkAssign.size + visible.filter((item) => !state.bulkAssign.has(item.id)).length > 100) {
-                    event.target.checked = false;
-                    setBulkError("bulkAssignError", new Error("Select 100 or fewer items before choosing all shown."));
-                    return;
+                if (!visible.length) return;
+
+                const allShownSelected = visible.every((item) => state.bulkAssign.has(item.id));
+                if (allShownSelected) {
+                    visible.forEach((item) => state.bulkAssign.delete(item.id));
+                } else {
+                    const toAdd = visible.filter((item) => !state.bulkAssign.has(item.id));
+                    if (state.bulkAssign.size + toAdd.length > 100) {
+                        setBulkError("bulkAssignError", new Error("Select 100 or fewer items at once."));
+                        return;
+                    }
+                    toAdd.forEach((item) => state.bulkAssign.add(item.id));
                 }
-                visible.forEach((item) => event.target.checked ? state.bulkAssign.add(item.id) : state.bulkAssign.delete(item.id));
+
                 clearBulkError("bulkAssignError");
                 renderBulkAssign();
             });

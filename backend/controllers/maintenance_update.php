@@ -18,7 +18,7 @@ try {
     $pdo->beginTransaction();
 
     $stmt = $pdo->prepare(
-        'SELECT m.hardware_id, h.asset_tag, m.issue_description, m.action_taken,
+        'SELECT m.hardware_id, m.technician_id, h.asset_tag, m.issue_description, m.action_taken,
                 m.maintenance_date, m.repair_cost, m.status
          FROM maintenance m
          INNER JOIN hardware h ON h.hardware_id = m.hardware_id
@@ -31,6 +31,15 @@ try {
         throw new Exception('Maintenance record not found.');
     }
     $hardwareId = (int) $before['hardware_id'];
+    $beforeTechnicianId = (int) $before['technician_id'];
+
+    if (maintenance_actor_is_technician() && $beforeTechnicianId !== (int) ($_SESSION['user_id'] ?? 0)) {
+        $pdo->rollBack();
+        maintenance_forbid('Technicians can only edit repairs assigned to them.');
+    }
+
+    [$technicianId, $technicianName] = maintenance_resolve_technician($pdo);
+    $beforeTechnicianName = maintenance_technician_name($pdo, $beforeTechnicianId);
 
     if ($status === 'Ongoing') {
         $stmt = $pdo->prepare("SELECT 1 FROM maintenance WHERE hardware_id = ? AND status = 'Ongoing' AND maintenance_id <> ?");
@@ -42,15 +51,17 @@ try {
 
     $stmt = $pdo->prepare(
         'UPDATE maintenance
-         SET issue_description = ?, action_taken = ?, maintenance_date = ?, repair_cost = ?, status = ?
+         SET technician_id = ?, issue_description = ?, action_taken = ?, maintenance_date = ?, repair_cost = ?, status = ?
          WHERE maintenance_id = ?'
     );
-    $stmt->execute([$issue, $action ?: null, $date, $cost, $status, $id]);
+    $stmt->execute([$technicianId, $issue, $action ?: null, $date, $cost, $status, $id]);
 
     maintenance_sync_hardware_status($pdo, $hardwareId);
 
     hardware_history_record($pdo, $hardwareId, $before['asset_tag'], 'maintenance_updated', [
         'maintenance_id' => $id,
+        'technician_id' => $beforeTechnicianId,
+        'technician_name' => $beforeTechnicianName,
         'maintenance_date' => $before['maintenance_date'],
         'repair_cost' => $before['repair_cost'],
         'status' => $before['status'],
@@ -58,6 +69,8 @@ try {
         'action_taken' => $before['action_taken'],
     ], [
         'maintenance_id' => $id,
+        'technician_id' => $technicianId,
+        'technician_name' => $technicianName,
         'maintenance_date' => $date,
         'repair_cost' => $cost,
         'status' => $status,

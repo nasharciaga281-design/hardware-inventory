@@ -29,18 +29,6 @@
     text-decoration: none;
 }
 
-.landing-brand-mark {
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    border: 1px solid var(--brass);
-    border-radius: var(--radius);
-    color: var(--oxblood);
-    font: 600 12px/1 var(--font-mono);
-}
-
 .landing-brand-copy strong {
     display: block;
     color: var(--ink);

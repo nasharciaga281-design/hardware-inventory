@@ -96,4 +96,101 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (typeof mobileMql.addListener === 'function') {
         mobileMql.addListener(applySidebarState);
     }
+
+    // Shared confirmation dialog: forms/links with data-confirm ask first.
+    const confirmDialog = document.createElement('dialog');
+    confirmDialog.className = 'modal modal-small';
+    confirmDialog.setAttribute('aria-labelledby', 'hims-confirm-title');
+    confirmDialog.setAttribute('aria-describedby', 'hims-confirm-message');
+    confirmDialog.innerHTML = `
+        <div class="modal-body">
+            <div class="modal-header">
+                <div class="confirm-heading">
+                    <span class="confirm-icon" id="hims-confirm-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+                    <h2 id="hims-confirm-title"></h2>
+                </div>
+            </div>
+            <p class="dialog-text" id="hims-confirm-message"></p>
+            <div class="modal-actions">
+                <button type="button" class="secondary-button" data-confirm-cancel>Cancel</button>
+                <button type="button" class="primary-button" data-confirm-ok>Confirm</button>
+            </div>
+        </div>`;
+    document.body.append(confirmDialog);
+
+    const confirmTitle = confirmDialog.querySelector('#hims-confirm-title');
+    const confirmMessage = confirmDialog.querySelector('#hims-confirm-message');
+    const confirmIcon = confirmDialog.querySelector('#hims-confirm-icon');
+    const confirmOk = confirmDialog.querySelector('[data-confirm-ok]');
+    const confirmCancel = confirmDialog.querySelector('[data-confirm-cancel]');
+    let confirmResolve = null;
+    let confirmFocus = null;
+
+    const finishConfirm = (value) => {
+        if (!confirmResolve) return;
+        const resolve = confirmResolve;
+        confirmResolve = null;
+        confirmDialog.close();
+        if (confirmFocus && typeof confirmFocus.focus === 'function') confirmFocus.focus();
+        resolve(value);
+    };
+
+    const askConfirm = ({ title, message = '', confirmLabel = 'Confirm', danger = false, focus = null }) => {
+        if (confirmResolve) finishConfirm(false);
+        confirmFocus = focus || document.activeElement;
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        confirmMessage.hidden = message === '';
+        confirmOk.textContent = confirmLabel;
+        confirmOk.className = danger ? 'danger-button' : 'primary-button';
+        confirmIcon.classList.toggle('danger', danger);
+        confirmIcon.innerHTML = `<i class="bi ${danger ? 'bi-trash3' : 'bi-box-arrow-left'}"></i>`;
+        confirmDialog.showModal();
+        confirmCancel.focus();
+        return new Promise((resolve) => { confirmResolve = resolve; });
+    };
+
+    confirmCancel.addEventListener('click', () => finishConfirm(false));
+    confirmOk.addEventListener('click', () => finishConfirm(true));
+    confirmDialog.addEventListener('cancel', (event) => { event.preventDefault(); finishConfirm(false); });
+    confirmDialog.addEventListener('click', (event) => { if (event.target === confirmDialog) finishConfirm(false); });
+    confirmDialog.addEventListener('close', () => finishConfirm(false));
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-confirm]') || event.defaultPrevented) return;
+        if (form.dataset.confirmBypass === 'true') {
+            delete form.dataset.confirmBypass;
+            return;
+        }
+
+        event.preventDefault();
+        const ok = await askConfirm({
+            title: form.dataset.confirm,
+            message: form.dataset.confirmMessage || '',
+            confirmLabel: form.dataset.confirmLabel || 'Confirm',
+            danger: form.dataset.confirmDanger === 'true',
+            focus: form.querySelector('button[type="submit"], button:not([type])')
+        });
+        if (!ok) return;
+
+        form.dataset.confirmBypass = 'true';
+        form.requestSubmit();
+    });
+
+    document.addEventListener('click', async (event) => {
+        const link = event.target.closest('a[data-confirm]');
+        if (!link || event.defaultPrevented || event.button !== 0) return;
+
+        event.preventDefault();
+        const ok = await askConfirm({
+            title: link.dataset.confirm,
+            message: link.dataset.confirmMessage || '',
+            confirmLabel: link.dataset.confirmLabel || 'Continue',
+            danger: link.dataset.confirmDanger === 'true',
+            focus: link
+        });
+        if (ok) window.location.href = link.href;
+    });
+
 });

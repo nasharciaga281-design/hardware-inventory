@@ -1,7 +1,11 @@
 <?php
 require_once __DIR__ . '/../../backend/middleware/auth.php';
+require_once __DIR__ . '/../../backend/helpers/maintenance_sync.php';
 auth_require_page('maintenance.view');
 $canManageMaintenance = auth_has_permission('maintenance.manage');
+$isTechnician = maintenance_actor_is_technician();
+$currentUserId = (int) ($_SESSION['user_id'] ?? 0);
+$technicians = $canManageMaintenance ? maintenance_eligible_technicians($pdo) : [];
 
 $pageTitle       = "Maintenance Log";
 $pageDescription = "Record repairs, service, and costs.";
@@ -13,15 +17,18 @@ $catalog = $pdo->query('SELECT asset_tag, hardware_name FROM hardware ORDER BY a
 
 $records = array_map(static function (array $row): array {
     $row['id'] = (int) $row['id'];
+    $row['technician_id'] = (int) $row['technician_id'];
     $row['cost'] = (float) $row['cost'];
     return $row;
 }, $pdo->query(
     "SELECT m.maintenance_id AS id, h.asset_tag AS tag,
+            m.technician_id, CONCAT(u.first_name, ' ', u.last_name) AS technician_name,
             m.issue_description AS issue, m.maintenance_date AS `date`,
             m.repair_cost AS cost, m.status,
             COALESCE(m.action_taken, '') AS `action`
      FROM maintenance m
      INNER JOIN hardware h ON h.hardware_id = m.hardware_id
+     INNER JOIN users u ON u.user_id = m.technician_id
      ORDER BY m.maintenance_date DESC, m.maintenance_id DESC"
 )->fetchAll(PDO::FETCH_ASSOC));
 
@@ -82,7 +89,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 <div class="table-toolbar" id="toolbar">
                     <label class="search-field">
                         <i class="bi bi-search" aria-hidden="true"></i>
-                        <input type="search" data-filter="search" placeholder="Search asset tag, hardware or issue" aria-label="Search maintenance records">
+                        <input type="search" data-filter="search" placeholder="Search asset tag, hardware, technician or issue" aria-label="Search maintenance records">
                     </label>
 
                     <select class="filter-select" data-filter="status" aria-label="Filter by status">
@@ -90,6 +97,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         <option value="Ongoing">Ongoing</option>
                         <option value="Completed">Completed</option>
                     </select>
+
+                    <?php if ($isTechnician): ?>
+                    <label class="filter-check">
+                        <input type="checkbox" data-filter="mine" id="myRepairsFilter">
+                        <span>My repairs</span>
+                    </label>
+                    <?php endif; ?>
 
                     <?php if ($canManageMaintenance): ?>
                     <button type="button" class="primary-button" id="addButton">
@@ -107,6 +121,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                                 </th>
                                 <th scope="col" data-sort-header="hardware" aria-sort="none">
                                     <button type="button" class="sort-button" data-sort="hardware">Hardware <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
+                                </th>
+                                <th scope="col" data-sort-header="technician" aria-sort="none">
+                                    <button type="button" class="sort-button" data-sort="technician">Technician <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
                                 </th>
                                 <th scope="col" data-sort-header="issue" aria-sort="none">
                                     <button type="button" class="sort-button" data-sort="issue">Issue Description <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button>
@@ -161,6 +178,14 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             <div class="form-grid">
                 <label class="field full">Hardware
                     <select name="tag" id="hardwareSelect" required></select>
+                </label>
+                <label class="field full">Assigned Technician
+                    <select name="technician_id" id="technicianSelect" required>
+                        <option value="">Select technician</option>
+                        <?php foreach ($technicians as $technician): ?>
+                        <option value="<?= (int) $technician['user_id'] ?>"><?= htmlspecialchars($technician['technician_name'], ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($technician['role_name'], ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($technician['email'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </label>
                 <label class="field">Maintenance Date
                     <input type="date" name="date" required>
@@ -251,6 +276,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     (() => {
         
         const canManage = <?= json_encode($canManageMaintenance) ?>;
+        const isTechnician = <?= json_encode($isTechnician) ?>;
+        const currentUserId = <?= (int) $currentUserId ?>;
         const items = <?= json_encode($records, $jsonFlags) ?>;
         const CATALOG = <?= json_encode($catalog, $jsonFlags | JSON_FORCE_OBJECT) ?>;
 
@@ -269,7 +296,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         }
 
         const state = {
-            search: "", status: "", page: 1, perPage: 10,
+            search: "", status: "", mine: false, page: 1, perPage: 10,
             editingId: null, // record being edited, or null when adding
             targetId: null   // record shown in the view / complete dialogs
         };
@@ -297,15 +324,17 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
         const matches = (item) => {
             const query = state.search.trim().toLowerCase();
-            const haystack = [item.tag, CATALOG[item.tag], item.issue].join(" ").toLowerCase();
+            const haystack = [item.tag, CATALOG[item.tag], item.technician_name, item.issue].join(" ").toLowerCase();
 
             return (!query || haystack.includes(query))
-                && (!state.status || item.status === state.status);
+                && (!state.status || item.status === state.status)
+                && (!state.mine || item.technician_id === currentUserId);
         };
 
         const SORT_READERS = {
             tag: (item) => item.tag,
             hardware: (item) => CATALOG[item.tag] || "",
+            technician: (item) => item.technician_name || "",
             issue: (item) => item.issue,
             date: (item) => item.date,
             cost: (item) => item.cost,
@@ -317,10 +346,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const actionButton = (action, id, icon, label) =>
             `<button type="button" class="icon-button" data-action="${action}" data-id="${id}" aria-label="${label}"><i class="bi ${icon}"></i></button>`;
 
+        const canActOn = (item) => canManage && (!isTechnician || item.technician_id === currentUserId);
+
         const rowHtml = (item) => `
             <tr>
                 <td class="asset-tag">${esc(item.tag)}</td>
                 <td class="primary-cell">${esc(CATALOG[item.tag])}</td>
+                <td>${esc(item.technician_name)}</td>
                 <td>${esc(item.issue)}</td>
                 <td>${formatDate(item.date)}</td>
                 <td class="cost-cell">${peso(item.cost)}</td>
@@ -329,8 +361,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <div class="row-actions">
                         ${actionButton("view", item.id, "bi-eye", `View ${esc(item.tag)}`)}
                         ${actionButton("history", item.id, "bi-clock-history", `History of ${esc(item.tag)}`)}
-                        ${canManage ? actionButton("edit", item.id, "bi-pencil", `Edit ${esc(item.tag)}`) : ""}
-                        ${canManage && item.status === "Ongoing" ? actionButton("complete", item.id, "bi-check-circle", `Complete ${esc(item.tag)}`) : ""}
+                        ${canActOn(item) ? actionButton("edit", item.id, "bi-pencil", `Edit ${esc(item.tag)}`) : ""}
+                        ${canActOn(item) && item.status === "Ongoing" ? actionButton("complete", item.id, "bi-check-circle", `Complete ${esc(item.tag)}`) : ""}
                     </div>
                 </td>
             </tr>`;
@@ -354,7 +386,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
             body.innerHTML = visible.length
                 ? visible.map(rowHtml).join("")
-                : `<tr><td colspan="7" class="empty-message">No maintenance records found.</td></tr>`;
+                : `<tr><td colspan="8" class="empty-message">No maintenance records found.</td></tr>`;
 
             $("summary").textContent = rows.length
                 ? `Showing ${start + 1}-${start + visible.length} of ${rows.length}`
@@ -370,7 +402,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         $("toolbar").addEventListener("input", (event) => {
             const key = event.target.dataset.filter;
             if (!key) return;
-            state[key] = event.target.value;
+            state[key] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
             state.page = 1;
             render();
         });
@@ -400,7 +432,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         function openForm(id = null) {
             state.editingId = id ? Number(id) : null;
             const select = $("hardwareSelect");
+            const techSelect = $("technicianSelect");
             form.reset();
+            techSelect.disabled = isTechnician;
             $("formError").hidden = true;
             $("formTitle").textContent = id ? "Edit maintenance record" : "Add maintenance record";
             $("formSubmit").textContent = id ? "Save Changes" : "Save Record";
@@ -410,6 +444,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 const item = byId(id);
                 select.innerHTML = `<option value="${esc(item.tag)}">${esc(item.tag)} - ${esc(CATALOG[item.tag])}</option>`;
                 select.disabled = true;
+                techSelect.value = String(item.technician_id);
                 form.elements.date.value = item.date;
                 form.elements.cost.value = item.cost;
                 form.elements.status.value = item.status;
@@ -424,6 +459,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         .map(([tag, name]) => `<option value="${esc(tag)}">${esc(tag)} - ${esc(name)}</option>`)
                         .join("");
                 select.disabled = false;
+                if (isTechnician) techSelect.value = String(currentUserId);
                 form.elements.date.value = today();
             }
 
@@ -457,6 +493,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             const fields = [
                 ["Asset tag", esc(item.tag)],
                 ["Hardware", esc(CATALOG[item.tag])],
+                ["Technician", esc(item.technician_name)],
                 ["Date", formatDate(item.date)],
                 ["Repair cost", peso(item.cost)],
                 ["Issue", esc(item.issue)],
@@ -486,6 +523,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     <div>
                         <strong>${esc(item.issue)}</strong>
                         <span class="period">${formatDate(item.date)} - ${peso(item.cost)}</span>
+                        <span class="period">${esc(item.technician_name)}</span>
                     </div>
                     ${badge(item)}
                 </li>`).join("");

@@ -268,22 +268,28 @@ WHERE asset_tag IN ('DEMO-LAP-003', 'DEMO-DSK-001', 'DEMO-MON-001');
 -- ---------------------------------------------------------------------------
 -- 6. Maintenance (1 ongoing, 2 completed)
 -- ---------------------------------------------------------------------------
-INSERT INTO maintenance (hardware_id, issue_description, action_taken, maintenance_date, repair_cost, status)
-SELECT hardware_id, 'Paper jam sensor keeps reporting a false jam.', NULL,
+INSERT INTO maintenance (hardware_id, technician_id, issue_description, action_taken, maintenance_date, repair_cost, status)
+SELECT h.hardware_id, u.user_id, 'Paper jam sensor keeps reporting a false jam.', NULL,
        DATE_SUB(CURDATE(), INTERVAL 3 DAY), 0.00, 'Ongoing'
-FROM hardware WHERE asset_tag = 'DEMO-PRN-002';
+FROM hardware h
+INNER JOIN users u ON u.email = 'demo.tech@hims.test'
+WHERE h.asset_tag = 'DEMO-PRN-002';
 SET @maint_ongoing := LAST_INSERT_ID();
 
-INSERT INTO maintenance (hardware_id, issue_description, action_taken, maintenance_date, repair_cost, status)
-SELECT hardware_id, 'Projector lamp replacement needed.', 'Replaced projector lamp',
+INSERT INTO maintenance (hardware_id, technician_id, issue_description, action_taken, maintenance_date, repair_cost, status)
+SELECT h.hardware_id, u.user_id, 'Projector lamp replacement needed.', 'Replaced projector lamp',
        DATE_SUB(CURDATE(), INTERVAL 40 DAY), 3500.00, 'Completed'
-FROM hardware WHERE asset_tag = 'DEMO-PRJ-002';
+FROM hardware h
+INNER JOIN users u ON u.email = 'demo.tech@hims.test'
+WHERE h.asset_tag = 'DEMO-PRJ-002';
 SET @maint_projector := LAST_INSERT_ID();
 
-INSERT INTO maintenance (hardware_id, issue_description, action_taken, maintenance_date, repair_cost, status)
-SELECT hardware_id, 'Intermittent port failure on the switch.', 'Replaced port module',
+INSERT INTO maintenance (hardware_id, technician_id, issue_description, action_taken, maintenance_date, repair_cost, status)
+SELECT h.hardware_id, u.user_id, 'Intermittent port failure on the switch.', 'Replaced port module',
        DATE_SUB(CURDATE(), INTERVAL 15 DAY), 1200.00, 'Completed'
-FROM hardware WHERE asset_tag = 'DEMO-NET-002';
+FROM hardware h
+INNER JOIN users u ON u.email = 'demo.tech@hims.test'
+WHERE h.asset_tag = 'DEMO-NET-002';
 SET @maint_switch := LAST_INSERT_ID();
 
 UPDATE hardware SET status = 'Under Maintenance' WHERE asset_tag = 'DEMO-PRN-002';
@@ -346,6 +352,8 @@ INSERT INTO hardware_history
 SELECT m.hardware_id, h.asset_tag, u.user_id, 'maintenance_created', NULL,
        JSON_OBJECT(
            'maintenance_id', m.maintenance_id,
+           'technician_id', m.technician_id,
+           'technician_name', CONCAT(tu.first_name, ' ', tu.last_name),
            'maintenance_date', DATE_FORMAT(m.maintenance_date, '%Y-%m-%d'),
            'repair_cost', m.repair_cost,
            'status', m.status,
@@ -355,6 +363,7 @@ SELECT m.hardware_id, h.asset_tag, u.user_id, 'maintenance_created', NULL,
        TIMESTAMP(m.maintenance_date, '10:00:00')
 FROM maintenance m
 INNER JOIN hardware h ON h.hardware_id = m.hardware_id
+INNER JOIN users tu ON tu.user_id = m.technician_id
 INNER JOIN users u ON u.email = 'demo.tech@hims.test'
 WHERE h.asset_tag LIKE 'DEMO-%';
 
@@ -363,12 +372,16 @@ INSERT INTO hardware_history
 SELECT m.hardware_id, h.asset_tag, u.user_id, 'maintenance_completed',
        JSON_OBJECT(
            'maintenance_id', m.maintenance_id,
+           'technician_id', m.technician_id,
+           'technician_name', CONCAT(tu.first_name, ' ', tu.last_name),
            'status', 'Ongoing',
            'repair_cost', 0,
            'action_taken', NULL
        ),
        JSON_OBJECT(
            'maintenance_id', m.maintenance_id,
+           'technician_id', m.technician_id,
+           'technician_name', CONCAT(tu.first_name, ' ', tu.last_name),
            'status', 'Completed',
            'repair_cost', m.repair_cost,
            'action_taken', m.action_taken
@@ -376,6 +389,7 @@ SELECT m.hardware_id, h.asset_tag, u.user_id, 'maintenance_completed',
        TIMESTAMP(DATE_ADD(m.maintenance_date, INTERVAL 2 DAY), '15:00:00')
 FROM maintenance m
 INNER JOIN hardware h ON h.hardware_id = m.hardware_id
+INNER JOIN users tu ON tu.user_id = m.technician_id
 INNER JOIN users u ON u.email = 'demo.tech@hims.test'
 WHERE h.asset_tag LIKE 'DEMO-%' AND m.status = 'Completed';
 

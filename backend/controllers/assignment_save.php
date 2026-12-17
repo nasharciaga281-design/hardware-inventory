@@ -43,10 +43,16 @@ try {
         throw new Exception('This hardware is not available (current status: ' . $hardware['status'] . ').');
     }
 
-    $stmt = $pdo->prepare("SELECT 1 FROM users WHERE user_id = ? AND approval_status = 'Approved' AND account_status = 'Enabled'");
+    $stmt = $pdo->prepare(
+        "SELECT r.role_name
+         FROM users u
+         INNER JOIN roles r ON r.role_id = u.role_id
+         WHERE u.user_id = ? AND u.approval_status = 'Approved' AND u.account_status = 'Enabled'"
+    );
     $stmt->execute([$userId]);
-    if (!$stmt->fetchColumn()) {
-        throw new Exception('Selected user is not an approved, enabled account.');
+    $assigneeRole = $stmt->fetchColumn();
+    if ($assigneeRole === false || !in_array($assigneeRole, HIMS_ASSIGNABLE_ROLES, true)) {
+        throw new Exception('Selected user must be an approved, enabled Inventory Manager, Technician, or Staff account.');
     }
 
     $stmt = $pdo->prepare(

@@ -11,7 +11,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const ENDPOINT = "overdue_notifications.php";
     const POLL_MS = 60000;
+    const SKELETON = `
+        <li class="notif-skeleton" aria-hidden="true">
+            <span class="skeleton skeleton-line w60"></span>
+            <span class="skeleton skeleton-line w40"></span>
+        </li>
+        <li class="notif-skeleton" aria-hidden="true">
+            <span class="skeleton skeleton-line w40"></span>
+            <span class="skeleton skeleton-line w60"></span>
+        </li>
+        <li class="notif-skeleton" aria-hidden="true">
+            <span class="skeleton skeleton-line w60"></span>
+            <span class="skeleton skeleton-line w30"></span>
+        </li>`;
     let lastCount = null;
+    let skeletonTimer = null;
+
+    function showSkeleton() {
+        if (list.children.length) return;
+        skeletonTimer = window.setTimeout(() => {
+            list.innerHTML = SKELETON;
+            empty.hidden = true;
+            skeletonTimer = null;
+        }, 180);
+    }
+
+    function hideSkeleton() {
+        if (skeletonTimer !== null) {
+            window.clearTimeout(skeletonTimer);
+            skeletonTimer = null;
+        }
+        if (list.querySelector(".notif-skeleton")) {
+            list.innerHTML = "";
+            empty.hidden = false;
+        }
+    }
 
     const esc = (value) => String(value).replace(/[&<>"']/g,
         (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,6 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function load() {
+        showSkeleton();
         try {
             const response = await fetch(ENDPOINT, { headers: { Accept: "application/json" }, cache: "no-store" });
             if (!response.ok) return;
@@ -48,6 +83,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data && data.success) render(data);
         } catch (error) {
             // Keep the last known state; the next poll retries.
+        } finally {
+            hideSkeleton();
         }
     }
 

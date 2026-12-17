@@ -447,7 +447,19 @@
 }
 
 .verification-dialog-head {
+    position: relative;
+    display: block;
     text-align: center;
+}
+
+.verification-dialog-head > div {
+    width: 100%;
+}
+
+.verification-dialog-head .close-button {
+    position: absolute;
+    top: 0;
+    right: 0;
 }
 
 .verification-success-mark {
@@ -503,7 +515,16 @@
 }
 
 .auth-status-dialog .resend-form {
-    padding-top: 12px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.auth-status-dialog .modal-actions {
+    justify-content: center;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
 }
 
 @media (max-width: 900px) {

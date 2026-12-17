@@ -43,6 +43,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    --brand-mark-color: var(--nav-accent);
     min-height: 48px;
     padding: 0 2px 14px;
     border: 0;
@@ -506,6 +507,28 @@ body.sidebar-collapsed .nav-link i {
 
 .filter-select {
     flex: 0 1 180px;
+}
+
+.filter-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 4px;
+    color: var(--muted);
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filter-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--oxblood);
+    cursor: pointer;
 }
 
 .inventory-value {
@@ -1413,10 +1436,9 @@ dialog.modal::backdrop {
     gap: 14px;
     padding: 24px;
     border: 1px solid var(--line-strong);
+    border-top: 4px solid var(--oxblood);
     border-radius: var(--radius-lg);
-    background:
-        linear-gradient(var(--oxblood), var(--oxblood)) top left / 100% 4px no-repeat,
-        var(--paper-raised);
+    background: var(--paper-raised);
     box-shadow: var(--shadow-strong);
 }
 
@@ -1454,6 +1476,101 @@ dialog.modal::backdrop {
 
 .modal-medium .modal-body {
     width: min(520px, calc(100vw - 32px));
+}
+
+/* Confirmation dialog heading and icon */
+.confirm-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.confirm-heading h2 {
+    min-width: 0;
+}
+
+.confirm-icon {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-sunk);
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.confirm-icon.danger {
+    border-color: var(--danger-border);
+    background: var(--danger-surface);
+    color: var(--danger);
+}
+
+/* Skeleton loading */
+.skeleton {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--paper-sunk);
+}
+
+.skeleton::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, transparent, rgba(255, 253, 248, .75), transparent);
+    transform: translateX(-100%);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.skeleton-line {
+    height: 12px;
+}
+
+.skeleton-line.tall {
+    height: 22px;
+}
+
+.skeleton-line.short {
+    width: 40%;
+}
+
+.skeleton-line.w20 {
+    width: 20%;
+}
+
+.skeleton-line.w30 {
+    width: 30%;
+}
+
+.skeleton-line.w40 {
+    width: 40%;
+}
+
+.skeleton-line.w60 {
+    width: 60%;
+}
+
+.notif-skeleton {
+    display: grid;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+        animation: none;
+    }
 }
 
 /* =========================================================

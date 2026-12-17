@@ -40,6 +40,16 @@ if (!defined('HIMS_ALLOWED_ROLES')) {
     ]);
 }
 
+// Roles that may hold assigned hardware. Admin accounts manage the register
+// but are not themselves assignees.
+if (!defined('HIMS_ASSIGNABLE_ROLES')) {
+    define('HIMS_ASSIGNABLE_ROLES', [
+        HIMS_ROLE_INVENTORY_MANAGER,
+        HIMS_ROLE_TECHNICIAN,
+        HIMS_ROLE_STAFF
+    ]);
+}
+
 function auth_csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {

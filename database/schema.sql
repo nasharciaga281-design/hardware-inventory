@@ -3,7 +3,7 @@
 -- Application reads run as the limited `hims_app` account (SELECT, INSERT, UPDATE, DELETE only).
 -- Includes views, stored routines and triggers.
 -- Regenerate after a migration with:
---   mysqldump -u root --no-data --routines --triggers hardware_inventory > database/schema.sql
+--   mysqldump -u root --no-data --routines --triggers --skip-comments --skip-dump-date hardware_inventory > database/schema.sql
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -34,7 +34,7 @@ CREATE TABLE `assignments` (
   CONSTRAINT `fk_assignments_hardware` FOREIGN KEY (`hardware_id`) REFERENCES `hardware` (`hardware_id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_assignments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE,
   CONSTRAINT `chk_assignments_dates` CHECK (`expected_return` >= `assigned_date`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -76,7 +76,7 @@ CREATE TABLE `brands` (
   `brand_name` varchar(100) NOT NULL,
   PRIMARY KEY (`brand_id`),
   UNIQUE KEY `uq_brands_brand_name` (`brand_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `categories`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -88,7 +88,7 @@ CREATE TABLE `categories` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`category_id`),
   UNIQUE KEY `category_name` (`category_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `departments`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -101,7 +101,7 @@ CREATE TABLE `departments` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`department_id`),
   UNIQUE KEY `uq_departments_department_name` (`department_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `employees`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -121,8 +121,9 @@ CREATE TABLE `employees` (
   UNIQUE KEY `uq_employees_user_id` (`user_id`),
   KEY `idx_employees_department_id` (`department_id`),
   CONSTRAINT `fk_employees_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`department_id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `fk_employees_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  CONSTRAINT `fk_employees_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_employees_status` CHECK (`employment_status` in ('Active','On Leave','Inactive'))
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `hardware`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -143,6 +144,7 @@ CREATE TABLE `hardware` (
   `description` text DEFAULT NULL,
   PRIMARY KEY (`hardware_id`),
   UNIQUE KEY `asset_tag` (`asset_tag`),
+  UNIQUE KEY `uq_hardware_serial_number` (`serial_number`),
   KEY `category_id` (`category_id`),
   KEY `location_id` (`location_id`),
   KEY `fk_hardware_brand` (`brand_id`),
@@ -150,7 +152,7 @@ CREATE TABLE `hardware` (
   CONSTRAINT `fk_hardware_brand` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`brand_id`) ON UPDATE CASCADE,
   CONSTRAINT `hardware_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),
   CONSTRAINT `hardware_ibfk_2` FOREIGN KEY (`location_id`) REFERENCES `locations` (`location_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `hardware_history`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -169,7 +171,7 @@ CREATE TABLE `hardware_history` (
   KEY `idx_hardware_history_user` (`user_id`),
   CONSTRAINT `fk_hardware_history_hardware` FOREIGN KEY (`hardware_id`) REFERENCES `hardware` (`hardware_id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_hardware_history_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `locations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -182,7 +184,7 @@ CREATE TABLE `locations` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`location_id`),
   UNIQUE KEY `location_name` (`location_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `maintenance`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -190,6 +192,7 @@ DROP TABLE IF EXISTS `maintenance`;
 CREATE TABLE `maintenance` (
   `maintenance_id` int(11) NOT NULL AUTO_INCREMENT,
   `hardware_id` int(11) NOT NULL,
+  `technician_id` int(11) NOT NULL,
   `issue_description` text NOT NULL,
   `action_taken` text DEFAULT NULL,
   `maintenance_date` date NOT NULL,
@@ -200,9 +203,11 @@ CREATE TABLE `maintenance` (
   PRIMARY KEY (`maintenance_id`),
   KEY `idx_maintenance_hardware_id` (`hardware_id`),
   KEY `idx_maintenance_status` (`status`),
+  KEY `idx_maintenance_technician` (`technician_id`),
   CONSTRAINT `fk_maintenance_hardware` FOREIGN KEY (`hardware_id`) REFERENCES `hardware` (`hardware_id`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_maintenance_technician` FOREIGN KEY (`technician_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE,
   CONSTRAINT `chk_maintenance_cost` CHECK (`repair_cost` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `password_reset_tokens`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -219,7 +224,7 @@ CREATE TABLE `password_reset_tokens` (
   KEY `idx_reset_user` (`user_id`),
   KEY `idx_reset_expiry` (`expires_at`),
   CONSTRAINT `fk_reset_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `pending_registrations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -237,7 +242,7 @@ CREATE TABLE `pending_registrations` (
   PRIMARY KEY (`registration_id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `verification_token_hash` (`verification_token_hash`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `permissions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -250,7 +255,7 @@ CREATE TABLE `permissions` (
   `description` text DEFAULT NULL,
   PRIMARY KEY (`permission_id`),
   UNIQUE KEY `uq_permissions_permission_code` (`permission_code`)
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -363,7 +368,7 @@ CREATE TABLE `system_email_outbox` (
   PRIMARY KEY (`email_id`),
   KEY `idx_system_email_outbox_ready` (`status`,`available_at`,`email_id`),
   KEY `idx_system_email_outbox_locked` (`status`,`locked_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `user_account_events`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -380,7 +385,7 @@ CREATE TABLE `user_account_events` (
   KEY `fk_user_account_events_admin` (`admin_user_id`),
   CONSTRAINT `fk_user_account_events_admin` FOREIGN KEY (`admin_user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_user_account_events_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -403,7 +408,7 @@ CREATE TABLE `users` (
   KEY `idx_user_approval` (`approval_status`),
   KEY `fk_users_role` (`role_id`),
   CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `v_active_assignments`;
 /*!50001 DROP VIEW IF EXISTS `v_active_assignments`*/;
@@ -459,9 +464,9 @@ SET character_set_client = @saved_cs_client;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET character_set_client  = cp850 */ ;
+/*!50003 SET character_set_results = cp850 */ ;
+/*!50003 SET collation_connection  = cp850_general_ci */ ;
 DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_hardware_summary`(IN p_hardware_id INT)
     SQL SECURITY INVOKER

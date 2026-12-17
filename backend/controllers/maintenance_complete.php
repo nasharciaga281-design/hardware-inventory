@@ -22,7 +22,7 @@ try {
     $pdo->beginTransaction();
 
     $stmt = $pdo->prepare(
-        'SELECT m.hardware_id, h.asset_tag, m.status, m.repair_cost, m.action_taken
+        'SELECT m.hardware_id, m.technician_id, h.asset_tag, m.status, m.repair_cost, m.action_taken
          FROM maintenance m
          INNER JOIN hardware h ON h.hardware_id = m.hardware_id
          WHERE m.maintenance_id = ?
@@ -37,6 +37,13 @@ try {
         throw new Exception('This repair is already completed.');
     }
 
+    $technicianId = (int) $record['technician_id'];
+    if (maintenance_actor_is_technician() && $technicianId !== (int) ($_SESSION['user_id'] ?? 0)) {
+        $pdo->rollBack();
+        maintenance_forbid('Technicians can only complete repairs assigned to them.');
+    }
+    $technicianName = maintenance_technician_name($pdo, $technicianId);
+
     $stmt = $pdo->prepare("UPDATE maintenance SET status = 'Completed', repair_cost = ?, action_taken = ? WHERE maintenance_id = ?");
     $stmt->execute([(float) $cost, $action ?: null, $id]);
 
@@ -44,11 +51,15 @@ try {
 
     hardware_history_record($pdo, (int) $record['hardware_id'], $record['asset_tag'], 'maintenance_completed', [
         'maintenance_id' => $id,
+        'technician_id' => $technicianId,
+        'technician_name' => $technicianName,
         'status' => $record['status'],
         'repair_cost' => $record['repair_cost'],
         'action_taken' => $record['action_taken'],
     ], [
         'maintenance_id' => $id,
+        'technician_id' => $technicianId,
+        'technician_name' => $technicianName,
         'status' => 'Completed',
         'repair_cost' => (float) $cost,
         'action_taken' => $action ?: null,
